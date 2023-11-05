@@ -23,6 +23,12 @@ test-unit:
     - make test
     - make test-unit
 
+test-valgrind:
+  stage: test
+  script:
+    - cd build
+    - make test-valgrind
+
 test-bats:
   stage: test
   script:
