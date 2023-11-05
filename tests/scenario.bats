@@ -46,6 +46,19 @@ function no_stderr {
     assert_success
 }
 
+# With option -t|--to
+# -------------------
+
+@test "simprod scenario -t json prints an empty JSON scenario" {
+    run ./simprod scenario -t json
+    assert_line "{"
+    assert_line --partial '"timeline": {'
+    assert_line --partial '"future-durations": []'
+    assert_line --partial '"plants": []'
+    assert_line --partial '"zones": []'
+    assert_line "}"
+}
+
 # With wrong argument
 # -------------------
 
