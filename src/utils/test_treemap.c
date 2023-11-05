@@ -2,9 +2,30 @@
 
 #include <tap.h>
 
+/**
+ * Tests an empty treemap
+ */
+void test_empty_treemap(void) {
+  diag("Initializing an empty treemap");
+  struct Treemap t;
+  treemap_initialize(&t);
+
+  ok(!treemap_has_key(&t, "key"), "treemap_has_key(key) is false");
+  cmp_ok(treemap_get(&t, "key"), "==", 0.0, "treemap_get(key) == 0.0");
+  ok(treemap_are_equal(&t, &t), "empty treemap is equal to itself");
+  struct StringArray sa;
+
+  treemap_compute_keys(&t, &sa);
+  cmp_ok(sa.size, "==", 0, "size of string array keys is 0");
+  string_array_delete(&sa);
+
+  treemap_delete(&t);
+}
+
 // Main
 // ----
-int main() {
+
+void test_todo(void) {
   struct Treemap t;
   treemap_initialize(&t);
   diag("Initializing a treemap with three pairs of key-value:");
@@ -30,5 +51,9 @@ int main() {
   printf("\n");
   string_array_delete(&sa);
   treemap_delete(&t);
+}
+
+int main() {
+  test_empty_treemap();
   done_testing();
 }
