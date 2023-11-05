@@ -104,6 +104,7 @@ add_test_executable(link src/component/test_link.c)
 add_test_executable(plan src/test_plan.c)
 add_test_executable(plant src/component/test_plant.c)
 add_test_executable(scenario src/test_scenario.c)
+add_test_executable(string_array src/utils/test_string_array.c)
 add_test_executable(timeline src/test_timeline.c)
 add_test_executable(treemap src/utils/test_treemap.c)
 add_test_executable(zone src/component/test_zone.c)
@@ -113,6 +114,7 @@ add_custom_target(test-unit
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_plan
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_plant
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_scenario
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_string_array
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_timeline
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_treemap
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_zone)
