@@ -31,7 +31,9 @@ DESCRIPTION\n\
     If the target is 'scenario', the program displays information about a\n\
     scenario on stdout. If no argument is provided, an empty scenario is\n\
     used. Otherwise, a valid JSON filepath can be provided, containing the\n\
-    scenario to be loaded.\n\
+    scenario to be loaded. The option -t|--to can also be used to specify the\n\
+    output format. Currently, only two formats are allowed: 'json' (the\n\
+    default) and 'dot' (the Graphviz format).\n\
 \n"
 
 // Errors
