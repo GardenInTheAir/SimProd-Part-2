@@ -98,6 +98,8 @@ macro(add_test_executable name path)
     add_test(NAME test_${name} COMMAND test_${name})
     add_custom_target(exec_test_${name}
         COMMAND ./test_${name})
+    add_custom_target(exec_valgrind_test_${name}
+        COMMAND valgrind --leak-check=yes --error-exitcode=1 ./test_${name})
 endmacro(add_test_executable)
 
 add_test_executable(link src/component/test_link.c)
@@ -118,6 +120,16 @@ add_custom_target(test-unit
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_timeline
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_treemap
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_zone)
+
+add_custom_target(test-valgrind
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_link
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_plan
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_plant
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_scenario
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_string_array
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_timeline
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_treemap
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_zone)
 
 # Bats
 # ----
