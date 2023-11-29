@@ -68,11 +68,20 @@ function no_stderr {
     assert_line --partial '}'
 }
 
+@test "simprod scenario scenario_timeline.dot -t dot prints its DOT digraph" {
+    run ./simprod scenario examples/scenario.json -t dot
+    assert_line --partial 'digraph {'
+    assert_line --partial 'timeline'
+    assert_line --partial 'num-future-timesteps: 3'
+    assert_line --partial 'future-durations: [10, 30, 60]'
+    assert_line --partial '}'
+}
+
 # With wrong argument
 # -------------------
 
 @test "simprod scenario with too many arguments fails" {
-    run ./simprod scenario a b c
+    run ./simprod scenario a b c d
     assert_failure
     assert_line --partial 'Too many arguments'
 }

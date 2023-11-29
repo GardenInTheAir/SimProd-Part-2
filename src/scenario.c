@@ -208,12 +208,20 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
 
 #define DOT_HEADER "digraph {\n"
 #define DOT_NODE_STYLE_TEMPLATE "  node [shape=Mrecord, style=filled, fillcolor=%s, fontname=courier];\n"
-#define DOT_TIMELINE_TEMPLATE "  \"timeline\" [label=\"{ Timeline | num-future-timesteps: %d | future-durations: [] }\"];\n"
+#define DOT_TIMELINE_START_TEMPLATE "  \"timeline\" [label=\"{ Timeline | num-future-timesteps: %u | future-durations: ["
+#define DOT_TIMELINE_END_TEMLATE "] }\"];\n"
 #define DOT_FOOTER "}\n"
 
 void scenario_print_dot(const struct Scenario* scenario) {
   printf(DOT_HEADER);
   printf(DOT_NODE_STYLE_TEMPLATE, "bisque");
-  printf(DOT_TIMELINE_TEMPLATE, 0);
+  const struct Timeline* timeline = &scenario->timeline;
+  printf(DOT_TIMELINE_START_TEMPLATE, timeline->num_future_timesteps);
+  for (int t = 0; t < timeline->num_future_timesteps; ++t) {
+    if (t > 0)
+      printf(", ");
+    printf("%d", timeline->future_durations[t]);
+  }
+  printf(DOT_TIMELINE_END_TEMLATE);
   printf(DOT_FOOTER);
 }

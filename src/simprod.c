@@ -156,7 +156,7 @@ void process_plan_target(int argc, char* argv[]) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
-  if (argc >= 5) {
+  if (argc >= 6) {
     report_error_too_many_arguments("scenario");
     exit(1);
   }
