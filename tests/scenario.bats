@@ -59,6 +59,15 @@ function no_stderr {
     assert_line "}"
 }
 
+@test "simprod scenario -t dot prints an empty DOT digraph" {
+    run ./simprod scenario -t dot
+    assert_line --partial 'digraph {'
+    assert_line --partial 'timeline'
+    assert_line --partial 'num-future-timesteps: 0'
+    assert_line --partial 'future-durations: []'
+    assert_line --partial '}'
+}
+
 # With wrong argument
 # -------------------
 

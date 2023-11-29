@@ -184,7 +184,7 @@ void process_scenario_target(int argc, char* argv[]) {
     printf("\n");
     json_decref(json_output);
   } else {
-    printf("DOT output");
+    scenario_print_dot(&scenario);
   }
   scenario_free(&scenario);
 }

@@ -202,3 +202,18 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
                    JSON_SCENARIO_ZONES,
                    jzones);
 }
+
+// DOT output
+// ----------
+
+#define DOT_HEADER "digraph {\n"
+#define DOT_NODE_STYLE_TEMPLATE "  node [shape=Mrecord, style=filled, fillcolor=%s, fontname=courier];\n"
+#define DOT_TIMELINE_TEMPLATE "  \"timeline\" [label=\"{ Timeline | num-future-timesteps: %d | future-durations: [] }\"];\n"
+#define DOT_FOOTER "}\n"
+
+void scenario_print_dot(const struct Scenario* scenario) {
+  printf(DOT_HEADER);
+  printf(DOT_NODE_STYLE_TEMPLATE, "bisque");
+  printf(DOT_TIMELINE_TEMPLATE, 0);
+  printf(DOT_FOOTER);
+}
