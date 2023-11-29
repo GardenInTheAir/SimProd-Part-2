@@ -36,6 +36,17 @@ DESCRIPTION\n\
     default) and 'dot' (the Graphviz format).\n\
 \n"
 
+// Types
+// -----
+
+// The output format to use
+enum OutputFormat {
+  // The output format is JSON
+  JSON_OUTPUT_FORMAT,
+  // The output format is DOT
+  DOT_OUTPUT_FORMAT,
+};
+
 // Errors
 // ------
 
@@ -64,6 +75,29 @@ void report_error_too_many_arguments(const char* target) {
  */
 void report_error_loading_json_from_file(json_error_t error) {
   fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
+}
+
+// Help functions
+// --------------
+
+bool uses_option_t(int argc, char** argv, int i) {
+  return argc >= i + 1 &&
+         (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--to") == 0);
+}
+
+enum OutputFormat get_output_format(int argc, char** argv) {
+  if (argc <= 2)
+    return JSON_OUTPUT_FORMAT;
+  if (uses_option_t(argc, argv, argc - 2))
+    return strcmp(argv[argc - 1], "dot") == 0 ?
+      DOT_OUTPUT_FORMAT : JSON_OUTPUT_FORMAT;
+}
+
+const char* get_input_filename(int argc, char** argv) {
+  if (uses_option_t(argc, argv, 2))
+    return argc <= 4 ? NULL : argv[4];
+  else
+    return argv[2];
 }
 
 // Targets
@@ -122,20 +156,15 @@ void process_plan_target(int argc, char* argv[]) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
-  if (argc >= 4) {
+  if (argc >= 5) {
     report_error_too_many_arguments("scenario");
     exit(1);
   }
 
   struct Scenario scenario;
-  json_t* json_output;
-  if (argc == 2) {
-    int durations[] = {};
-    struct Timeline timeline;
-    timeline_initialize(&timeline, 0, durations);
-    scenario_initialize(&scenario, &timeline);
-    json_output = scenario_to_json(&scenario);
-    timeline_free(&timeline);
+  const char* input_filename = get_input_filename(argc, argv);
+  if (input_filename == NULL) {
+    initialize_empty_scenario(&scenario);
   } else {
     const char* input_filename = argv[2];
     json_error_t error;
@@ -146,11 +175,17 @@ void process_scenario_target(int argc, char* argv[]) {
     }
     scenario_from_json(&scenario, json_input);
     json_decref(json_input);
-    json_output = scenario_to_json(&scenario);
   }
-  json_dumpf(json_output, stdout, JSON_INDENT(2));
-  printf("\n");
-  json_decref(json_output);
+
+  enum OutputFormat of = get_output_format(argc, argv);
+  if (of == JSON_OUTPUT_FORMAT) {
+    json_t* json_output = scenario_to_json(&scenario);
+    json_dumpf(json_output, stdout, JSON_INDENT(2));
+    printf("\n");
+    json_decref(json_output);
+  } else {
+    printf("DOT output");
+  }
   scenario_free(&scenario);
 }
 

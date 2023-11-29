@@ -63,7 +63,7 @@ function no_stderr {
 # -------------------
 
 @test "simprod scenario with too many arguments fails" {
-    run ./simprod scenario a b
+    run ./simprod scenario a b c
     assert_failure
     assert_line --partial 'Too many arguments'
 }
