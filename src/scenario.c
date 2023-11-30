@@ -210,6 +210,8 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
 #define DOT_NODE_STYLE_TEMPLATE "  node [shape=Mrecord, style=filled, fillcolor=%s, fontname=courier];\n"
 #define DOT_TIMELINE_START_TEMPLATE "  \"timeline\" [label=\"{ Timeline | num-future-timesteps: %u | future-durations: ["
 #define DOT_TIMELINE_END_TEMLATE "] }\"];\n"
+#define DOT_ZONE_START_TEMPLATE "  \"zone_%s\" [label=\"{ Zone %s | expected-demands: ["
+#define DOT_ZONE_END_TEMLATE "] }\"];\n"
 #define DOT_FOOTER "}\n"
 
 void scenario_print_dot(const struct Scenario* scenario) {
@@ -223,5 +225,16 @@ void scenario_print_dot(const struct Scenario* scenario) {
     printf("%d", timeline->future_durations[t]);
   }
   printf(DOT_TIMELINE_END_TEMLATE);
+  printf(DOT_NODE_STYLE_TEMPLATE, "salmon");
+  for (int z = 0; z < scenario->num_zones; ++z) {
+    const char* id = scenario->zones[z].id;
+    printf(DOT_ZONE_START_TEMPLATE, id, id);
+    for (int t = 0; t < timeline->num_future_timesteps; ++t) {
+      if (t > 0)
+        printf(", ");
+      printf("%g", scenario->zones[z].expected_demands[t]);
+    }
+    printf(DOT_ZONE_END_TEMLATE);
+  }
   printf(DOT_FOOTER);
 }

@@ -69,11 +69,22 @@ function no_stderr {
 }
 
 @test "simprod scenario scenario_timeline.dot -t dot prints its DOT digraph" {
-    run ./simprod scenario examples/scenario.json -t dot
+    run ./simprod scenario examples/scenario_timeline.json -t dot
     assert_line --partial 'digraph {'
     assert_line --partial 'timeline'
     assert_line --partial 'num-future-timesteps: 3'
     assert_line --partial 'future-durations: [10, 30, 60]'
+    assert_line --partial '}'
+}
+
+@test "simprod scenario scenario_zone.dot -t dot prints its DOT digraph" {
+    run ./simprod scenario examples/scenario_zone.json -t dot
+    assert_line --partial 'digraph {'
+    assert_line --partial 'timeline'
+    assert_line --partial 'num-future-timesteps: 3'
+    assert_line --partial 'future-durations: [10, 30, 60]'
+    assert_line --partial 'Zone Z'
+    assert_line --partial 'expected-demands: [1.5, 2.5, 3.5]'
     assert_line --partial '}'
 }
 
