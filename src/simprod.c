@@ -6,6 +6,7 @@
 
 #include "component/link.h"
 #include "component/zone.h"
+#include "dot.h"
 #include "plan.h"
 #include "scenario.h"
 #include "timeline.h"
@@ -184,7 +185,7 @@ void process_scenario_target(int argc, char* argv[]) {
     printf("\n");
     json_decref(json_output);
   } else {
-    scenario_print_dot(&scenario);
+    dot_print_scenario(&scenario);
   }
   scenario_free(&scenario);
 }

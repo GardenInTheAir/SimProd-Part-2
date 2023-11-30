@@ -33,6 +33,8 @@ add_executable(simprod
     src/component/plant.h
     src/component/zone.c
     src/component/zone.h
+    src/dot.c
+    src/dot.h
     src/plan.c
     src/plan.h
     src/scenario.c
@@ -76,6 +78,8 @@ macro(add_test_executable name path)
         src/component/plant.h
         src/component/zone.c
         src/component/zone.h
+        src/dot.c
+        src/dot.h
         src/plan.c
         src/plan.h
         src/scenario.c
