@@ -235,9 +235,8 @@ void scenario_print_dot(const struct Scenario* scenario) {
   // Links
   for (int l = 0; l < scenario->num_links; ++l) {
     printf(DOT_NODE_STYLE_TEMPLATE, "orange");
-    printf("  \"link_%s->%s\" [label=\"{ Link %s }\"];",
-           scenario->links[l].source->id,
-           scenario->links[l].target->id,
+    printf("  \"link_%s\" [label=\"{ Link %s }\"];",
+           scenario->links[l].id,
            scenario->links[l].id);
   }
   // Plants
