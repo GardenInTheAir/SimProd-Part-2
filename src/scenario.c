@@ -230,6 +230,14 @@ void scenario_print_dot(const struct Scenario* scenario) {
     printf("%d", timeline->future_durations[t]);
   }
   printf(DOT_TIMELINE_END_TEMLATE);
+  // Links
+  for (int l = 0; l < scenario->num_links; ++l) {
+    printf(DOT_NODE_STYLE_TEMPLATE, "orange");
+    printf("  \"link_%s->%s\" [label=\"{ Link %s }\"];",
+           scenario->links[l].source->id,
+           scenario->links[l].target->id,
+           scenario->links[l].id);
+  }
   // Plants
   printf(DOT_NODE_STYLE_TEMPLATE, "palegreen");
   for (int p = 0; p < scenario->num_plants; ++p) {

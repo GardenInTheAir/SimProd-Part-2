@@ -104,6 +104,19 @@ function no_stderr {
     assert_line --partial '}'
 }
 
+@test "simprod scenario scenario_link.dot -t dot prints its DOT digraph" {
+    run ./simprod scenario examples/scenario_link.json -t dot
+    assert_line --partial 'digraph {'
+    assert_line --partial 'timeline'
+    assert_line --partial 'num-future-timesteps: 3'
+    assert_line --partial 'future-durations: [10, 30, 60]'
+    assert_line --partial 'Link L_Z1->Z2'
+    assert_line --partial 'Zone Z1'
+    assert_line --partial 'expected-demands: [1, 2, 3]'
+    assert_line --partial 'Zone Z2'
+    assert_line --partial 'expected-demands: [4, 5, 6]'
+}
+
 # With wrong argument
 # -------------------
 
