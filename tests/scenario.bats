@@ -99,6 +99,8 @@ function no_stderr {
     assert_line --partial 'max-powers: [4.5, 5.5, 6.5]'
     assert_line --partial 'Zone Z'
     assert_line --partial 'expected-demands: [1, 2, 3]'
+    assert_line --partial 'odiamond'
+    assert_line --partial '"plant_P" -> "zone_Z"'
     assert_line --partial '}'
 }
 

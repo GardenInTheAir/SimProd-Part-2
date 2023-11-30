@@ -215,6 +215,7 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
 #define DOT_PLANT_END_TEMPLATE "] }\"];\n"
 #define DOT_ZONE_START_TEMPLATE "  \"zone_%s\" [label=\"{ Zone %s | expected-demands: ["
 #define DOT_ZONE_END_TEMLATE "] }\"];\n"
+#define DOT_ARC_PLANT_ZONE_TEMPLATE "\"plant_%s\" -> \"zone_%s\";\n"
 #define DOT_FOOTER "}\n"
 
 void scenario_print_dot(const struct Scenario* scenario) {
@@ -259,5 +260,12 @@ void scenario_print_dot(const struct Scenario* scenario) {
     }
     printf(DOT_ZONE_END_TEMLATE);
   }
+  // Relation plant/zone
+  if (scenario->num_plants > 0)
+    puts("  edge [arrowhead=odiamond]");
+  for (int p = 0; p < scenario->num_plants; ++p)
+    printf(DOT_ARC_PLANT_ZONE_TEMPLATE,
+           scenario->plants[p].id,
+           scenario->plants[p].zone->id);
   printf(DOT_FOOTER);
 }
