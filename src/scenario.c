@@ -215,7 +215,9 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
 #define DOT_PLANT_END_TEMPLATE "] }\"];\n"
 #define DOT_ZONE_START_TEMPLATE "  \"zone_%s\" [label=\"{ Zone %s | expected-demands: ["
 #define DOT_ZONE_END_TEMLATE "] }\"];\n"
-#define DOT_ARC_PLANT_ZONE_TEMPLATE "\"plant_%s\" -> \"zone_%s\";\n"
+#define DOT_ARC_LINK_ZONE_TEMPLATE "  \"link_%s\" -> \"zone_%s\";\n"
+#define DOT_ARC_ZONE_LINK_TEMPLATE "  \"zone_%s\" -> \"link_%s\";\n"
+#define DOT_ARC_PLANT_ZONE_TEMPLATE "  \"plant_%s\" -> \"zone_%s\";\n"
 #define DOT_FOOTER "}\n"
 
 void scenario_print_dot(const struct Scenario* scenario) {
@@ -267,6 +269,15 @@ void scenario_print_dot(const struct Scenario* scenario) {
       printf("%g", scenario->zones[z].expected_demands[t]);
     }
     printf(DOT_ZONE_END_TEMLATE);
+  }
+  // Relation link/zone
+  for (int l = 0; l < scenario->num_links; ++l) {
+    printf(DOT_ARC_ZONE_LINK_TEMPLATE,
+           scenario->links[l].source->id,
+           scenario->links[l].id);
+    printf(DOT_ARC_LINK_ZONE_TEMPLATE,
+           scenario->links[l].id,
+           scenario->links[l].target->id);
   }
   // Relation plant/zone
   if (scenario->num_plants > 0)

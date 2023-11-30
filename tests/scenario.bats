@@ -110,11 +110,13 @@ function no_stderr {
     assert_line --partial 'timeline'
     assert_line --partial 'num-future-timesteps: 3'
     assert_line --partial 'future-durations: [10, 30, 60]'
-    assert_line --partial 'Link L_Z1->Z2'
+    assert_line --partial 'Link L_Z1_Z2'
     assert_line --partial 'Zone Z1'
     assert_line --partial 'expected-demands: [1, 2, 3]'
     assert_line --partial 'Zone Z2'
     assert_line --partial 'expected-demands: [4, 5, 6]'
+    assert_line --partial 'zone_Z1" -> "link_L_Z1_Z2"'
+    assert_line --partial 'link_L_Z1_Z2" -> "zone_Z2"'
 }
 
 # With wrong argument
