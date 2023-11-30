@@ -210,12 +210,16 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
 #define DOT_NODE_STYLE_TEMPLATE "  node [shape=Mrecord, style=filled, fillcolor=%s, fontname=courier];\n"
 #define DOT_TIMELINE_START_TEMPLATE "  \"timeline\" [label=\"{ Timeline | num-future-timesteps: %u | future-durations: ["
 #define DOT_TIMELINE_END_TEMLATE "] }\"];\n"
+#define DOT_PLANT_START_TEMPLATE "  \"plant_%s\" [label=\"{ Plant %s | min-powers: ["
+#define DOT_PLANT_MIDDLE_TEMPLATE "] | max-powers: ["
+#define DOT_PLANT_END_TEMPLATE "] }\"];\n"
 #define DOT_ZONE_START_TEMPLATE "  \"zone_%s\" [label=\"{ Zone %s | expected-demands: ["
 #define DOT_ZONE_END_TEMLATE "] }\"];\n"
 #define DOT_FOOTER "}\n"
 
 void scenario_print_dot(const struct Scenario* scenario) {
   printf(DOT_HEADER);
+  // Timeline
   printf(DOT_NODE_STYLE_TEMPLATE, "bisque");
   const struct Timeline* timeline = &scenario->timeline;
   printf(DOT_TIMELINE_START_TEMPLATE, timeline->num_future_timesteps);
@@ -225,6 +229,25 @@ void scenario_print_dot(const struct Scenario* scenario) {
     printf("%d", timeline->future_durations[t]);
   }
   printf(DOT_TIMELINE_END_TEMLATE);
+  // Plants
+  printf(DOT_NODE_STYLE_TEMPLATE, "palegreen");
+  for (int p = 0; p < scenario->num_plants; ++p) {
+    const char* id = scenario->plants[p].id;
+    printf(DOT_PLANT_START_TEMPLATE, id, id);
+    for (int t = 0; t < timeline->num_future_timesteps; ++t) {
+      if (t > 0)
+        printf(", ");
+      printf("%g", scenario->plants[p].min_powers[t]);
+    }
+    printf(DOT_PLANT_MIDDLE_TEMPLATE);
+    for (int t = 0; t < timeline->num_future_timesteps; ++t) {
+      if (t > 0)
+        printf(", ");
+      printf("%g", scenario->plants[p].max_powers[t]);
+    }
+    printf(DOT_PLANT_END_TEMPLATE);
+  }
+  // Zones
   printf(DOT_NODE_STYLE_TEMPLATE, "salmon");
   for (int z = 0; z < scenario->num_zones; ++z) {
     const char* id = scenario->zones[z].id;
