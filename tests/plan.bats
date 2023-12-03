@@ -29,6 +29,19 @@ function no_stderr {
     diff -s examples/plan.json $BATS_TMPDIR/plan.json
 }
 
+# Memory management
+# -----------------
+
+@test "simprod plan manages its memory correctly" {
+    run $valgrind ./simprod plan
+    assert_success
+}
+
+@test "simprod plan plan.json manages its memory correctly" {
+    run $valgrind ./simprod plan examples/plan.json
+    assert_success
+}
+
 # With wrong argument
 # -------------------
 

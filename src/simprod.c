@@ -79,18 +79,6 @@ bool is_target_supported(const char* target) {
 }
 
 /**
- * Initializes an empty scenario with an empty timeline
- *
- * @param scenario  The scenario to initialize
- */
-void initialize_empty_scenario(struct Scenario* scenario) {
-  int durations[] = {};
-  struct Timeline timeline;
-  timeline_initialize(&timeline, 0, durations);
-  scenario_initialize(scenario, &timeline);
-}
-
-/**
  * Processes the 'plan' target
  */
 void process_plan_target(int argc, char* argv[]) {
@@ -140,8 +128,12 @@ void process_scenario_target(int argc, char* argv[]) {
   struct Scenario scenario;
   json_t* json_output;
   if (argc == 2) {
-    initialize_empty_scenario(&scenario);
+    int durations[] = {};
+    struct Timeline timeline;
+    timeline_initialize(&timeline, 0, durations);
+    scenario_initialize(&scenario, &timeline);
     json_output = scenario_to_json(&scenario);
+    timeline_free(&timeline);
   } else {
     const char* input_filename = argv[2];
     json_error_t error;

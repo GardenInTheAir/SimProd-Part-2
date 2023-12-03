@@ -3,6 +3,7 @@ setup() {
     PATH="$dir/../src:$PATH"
     load '../external/bats-support/load'
     load '../external/bats-assert/load'
+    valgrind="valgrind --leak-check=full --error-exitcode=1"
 }
 
 function no_stderr {
@@ -30,6 +31,19 @@ function no_stderr {
 @test "simprod scenario scenario.json prints the content of scenario.json" {
     ./simprod scenario examples/scenario.json > $BATS_TMPDIR/scenario.json
     diff -s examples/scenario.json $BATS_TMPDIR/scenario.json
+}
+
+# Memory management
+# -----------------
+
+@test "simprod scenario manages its memory correctly" {
+    run $valgrind ./simprod scenario
+    assert_success
+}
+
+@test "simprod scenario scenario.json manages its memory correctly" {
+    run $valgrind ./simprod scenario examples/scenario.json
+    assert_success
 }
 
 # With wrong argument
