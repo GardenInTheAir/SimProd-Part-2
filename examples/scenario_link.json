@@ -1,7 +1,7 @@
 {
   "links": [
     {
-      "id": "L_Z1_Z2",
+      "id": "L_Z1->Z2",
       "source": "Z1",
       "target": "Z2"
     }

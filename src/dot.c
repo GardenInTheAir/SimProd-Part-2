@@ -1,5 +1,7 @@
 #include "dot.h"
 
+#include <string.h>
+
 // Templates
 #define DOT_HEADER "digraph {\n"
 #define DOT_NODE_STYLE_TEMPLATE "  node [shape=Mrecord, style=filled, "\
@@ -12,7 +14,7 @@
 #define DOT_TIMELINE_END_TEMLATE "] }\"];\n"
 
 // Link templates
-#define DOT_LINK_TEMPLATE "  \"link_%s\" [label=\"{ Link %s }\"];"
+#define DOT_LINK_TEMPLATE "  \"link_%s\" [label=\"{ Link %s }\"];\n"
 
 // Plant templates
 #define DOT_PLANT_START_TEMPLATE "  \"plant_%s\" "\
@@ -32,6 +34,36 @@
 
 // Help functions
 // --------------
+
+/**
+ * Creates a protected identifier from a non protected identifier
+ *
+ * More precisely, replace the special characters '<' and '>' respectively by
+ * "&lt;" and "&gt;".
+ *
+ * Note: The function assumes that the size of the protected_id string is
+ * sufficient to receive the protected string.
+ *
+ * @param protected_id  The resulting protected identifier
+ * @param id            The non protected identifier
+ */
+void write_protected_id(char* protected_id, const char* id) {
+  const char* s;
+  char* t;
+  for (s = id, t = protected_id; *s != '\0'; ++s) {
+    if (*s == '<') {
+      strncpy(t, "&lt;", 4);
+      t += 4;
+    } else if (*s == '>') {
+      strncpy(t, "&gt;", 4);
+      t += 4;
+    } else {
+      *t = *s;
+      ++t;
+    }
+  }
+  *t = '\0';
+}
 
 /**
  * Writes a DOT string representing a timeline
@@ -56,7 +88,9 @@ void dot_print_timeline(const struct Timeline* timeline) {
  */
 void dot_print_link(const struct Link* link) {
   printf(DOT_NODE_STYLE_TEMPLATE, "orange");
-  printf(DOT_LINK_TEMPLATE, link->id, link->id);
+  char protected_id[4 * ID_MAX_LENGTH + 1];
+  write_protected_id(protected_id, link->id);
+  printf(DOT_LINK_TEMPLATE, link->id, protected_id);
 }
 
 /**
