@@ -1,12 +1,12 @@
 {
   "links": [
     {
-      "id": "L_BJ->SUD",
+      "id": "L_BJ_SUD",
       "source": "Z_BJ",
       "target": "Z_SUD"
     },
     {
-      "id": "L_MANIC->SUD",
+      "id": "L_MANIC_SUD",
       "source": "Z_MANIC",
       "target": "Z_SUD"
     }
