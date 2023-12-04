@@ -165,7 +165,10 @@ void process_scenario_target(int argc, char* argv[]) {
   struct Scenario scenario;
   const char* input_filename = get_input_filename(argc, argv);
   if (input_filename == NULL) {
-    initialize_empty_scenario(&scenario);
+    struct Timeline timeline;
+    timeline_initialize(&timeline, 0, NULL);
+    scenario_initialize(&scenario, &timeline);
+    timeline_free(&timeline);
   } else {
     const char* input_filename = argv[2];
     json_error_t error;
