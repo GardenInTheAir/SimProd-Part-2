@@ -1,12 +1,11 @@
-# Travail pratique 2: Simulation de la production de centrales hydroélectriques
+# Travail pratique 3: Simulation de la production de centrales hydroélectriques (suite)
 
-Dans ce deuxième travail pratique, vous devez apporter des modifications à un
-programme qui permet de simuler la production d'un ensemble de centrales
-hydroélectriques réparties dans des zones qui sont elles-mêmes connectées par
-des liens de transport.
+Dans ce troisième travail pratique, vous devez poursuivre votre développement
+de l'application `simprod`, entamé lors du [deuxième travail
+pratique](./sujet-tp2.md).
 
-Le travail doit être réalisé **seul**. Il doit être remis au plus tard le **30
-novembre 2023** à **23h59**.  À partir de minuit, une pénalité de **2% par
+Le travail doit être réalisé **seul**. Il doit être remis au plus tard le **29
+décembre 2023** à **23h59**.  À partir de minuit, une pénalité de **2% par
 heure** de retard sera appliquée.
 
 ## Objectifs spécifiques
@@ -28,120 +27,66 @@ Les principaux objectifs visés sont les suivants :
 ## Description du travail
 
 Rendez-vous sur
-[https://gitlab.info.uqam.ca/inf3135-aut2023/inf3135-aut2023-tp2](https://gitlab.info.uqam.ca/inf3135-aut2023/inf3135-aut2023-tp2),
+[https://gitlab.info.uqam.ca/inf3135-aut2023/inf3135-aut2023-tp3](https://gitlab.info.uqam.ca/inf3135-aut2023/inf3135-aut2023-tp2),
 où se trouve le simulateur de production hydroélectrique. Avant-même de créer
-une copie (*fork*), prenez le temps de bien vous familiariser avec la structure
-du projet, les fichiers disponibles, le code source et le fonctionnement
-général du programme. Ne négligez pas cette étape importante. Vous devez
-prévoir un certain temps pour comprendre le programme avant même d'écrire une
-seule ligne de code.
+une copie (*fork*), prenez le temps de bien vous familiariser avec les
+modifications apportées depuis le deuxième travail pratique. Ne négligez pas
+cette étape importante.
 
 Votre travail consiste à compléter les tâches ci-bas. Bien que ce ne soit pas
 obligatoire, il est recommandé de les implémenter dans l'ordre présenté.
 
-### Tâche 1: (`test-utils`)
+### Tâche 1: (`improve-style`)
 
-Dans le dossier `src/utils`, on trouve deux modules implémentant des structures
-de données de base: `string_array` et `treemap`. Bien que ces modules semblent
-bien fonctionner en apparence, ils ne sont pas accompagnés d'une couverture de
-tests suffisante pour qu'on ait pleinement confiance en leur fonctionnement.
+Dans l'état actuel, le code peut être amélioré. Il peut y avoir des erreurs
+typographiques ou d'orthographe, des *docstrings* manquantes, un style pas
+toujours uniforme, des fonctions plus longues que nécessaires ou mal nommées.
 
-Votre première tâche consistera à enrichir le cadre de tests de ces deux
-modules à l'aide de la bibliothèque `libtap`. Vos modifications devront être
-enregistrés sur une branche nommée `test-utils`, basée sur le *commit* le plus
-récent de la branche `master`.
+Dans cette première tâche, vous devez apporter des modifications aux différents
+modules du programme qui permettent globalement d'améliorer le style et la
+documentation. Vous devez minimalement couvrir chacun des éléments suivants:
 
-Vous devrez notamment apporter les changements suivants:
+* Compléter de la documentation manquante ou corriger de la documentation
+  erronée. Il peut s'agir des *docstrings* ou encore du fichier `README.md`
+* Améliorer le style du code dans au moins un module
+* Améliorer au moins deux fonctions en les factorisant
 
-* Enrichir le fichier `test_treemap.c` afin d'offrir une meilleure couverture
-  de tests du module `treemap`
-* Créer un nouveau fichier `test_string_array.c` dans lequel vous placerez des
-  tests pour le module `string_array`
-* Bien organiser le contenu des fichiers `test_treemap.c` et
-  `test_string_array.c` pour en faciliter leur maintenance
-* Mettre à jour le fichier `CMakeLists.txt` afin que le nouveau module de test
-  puisse être inclus dans les tests, notamment pour l'intégration continue
+Il est important qu'aucune de vos modifications ne modifie le fonctionnement du
+programme.
 
-### Tâche 2: (`memory-leak`)
+### Tâche 2: (`cli-parsing`)
 
-En l'état actuel, le programme entraîne des fuites de mémoire lorsqu'il est
-invoqué dans certaines situations. À l'aide de l'outil
-[Valgrind](https://valgrind.org/), identifiez les sources de ces fuites et
-apportez les correctifs nécessaires.
+Le traitement des arguments fournis en ligne de commande à l'application
+`simprod` est actuellement géré de façon manuelle, ce qui est pénible et peut
+mener à commettre des erreurs. Afin d'améliorer la situation, on vous demande
+d'introduire la bibliothèque
+[Getopt](https://www.gnu.org/software/libc/manual/html_node/Getopt.html) ou la
+bibliothèque [Argparse](https://github.com/cofyc/argparse) afin d'effectuer le
+traitement (les deux bibliothèques sont acceptables, à vous de choisir celle
+que vous préférez). En particulier, après les avoir introduites, on s'attend
+à ce que toutes les commandes suivantes fonctionnent:
 
-Vos modifications devront être sauvegardées sur une branche nommée
-`memory-leak`, basée sur le *commit* le plus récent de votre branche
-`test-utils`. Vous devez vous assurer qu'il n'y a pas de fuites mémoire
-introduites autant dans les modules internes que dans les exécutables de test.
+```sh
+$ ./simprod scenario examples/scenario.json -t dot
+$ ./simprod scenario -t dot examples/scenario.json
+$ ./simprod scenario examples/scenario.json -t json
+$ ./simprod scenario -t json examples/scenario.json
+```
 
-Vous devrez notamment apporter les changements suivants:
+### Tâche 3: (`improve-json-errors`)
 
-* Corriger toutes les fuites mémoire ou les accès mémoires interdits
-* Ajouter des cibles personnalisées de la forme `exec_valgrind_test_*` à l'aide
-  de la fonction `add_custom_target` dans le fichier `CMakeLists.txt` qui
-  permet d'invoquer Valgrind sur chacun des exécutables de test
-* Ajouter une cible `test-valgrind` similaire à `test-unit` à l'aide de la
-  fonction `add_custom_target` qui permet d'invoquer toutes les cibles de la
-  forme `exec_valgrind_test_*`
-* Ajouter quelques tests Bats qui invoquent Valgrind sur l'exécutable principal
-* Ajuster le fichier `.gitlab-ci.yml` afin d'ajouter une étape `test-valgrind`
-  à l'intégration continue
+Lorsqu'on charge des fichiers JSON représentant un scénario ou un plan, le
+programme vérifie si le format est respecté et un message d'erreur est affiché
+en conséquence. Or, le message d'erreur ne donne pas toujours un contexte
+suffisant pour retracer la source de l'erreur. Aussi, dans certains cas, il est
+possible qu'on rencontre des erreurs de segmentation ou des comportement
+indéfinis, car on n'a pas suffisamment validé les entrées.
 
-*Suggestions*:
-
-* Commencez par invoquer Valgrind sur les exécutables de test
-* Ensuite, invoquez Valgrind sur des exécutions de l'exécutable principal
-* Explorez les options de Valgrind (`man valgrind`), notamment `--leak-check`
-  et `--error-exitcode`
-
-### Tâche 3: (`dot-output`)
-
-Lorsqu'on construit un scénario, il est difficile de naviguer à travers le
-document JSON le représentant. Afin d'améliorer l'expérience d'utilisation,
-votre troisième tâche consistera à ajouter une option `-t [json|dot]` à la
-sous-commande `simprod scenario` qui permet de choisir le format en sortie, les
-deux choix possibles étant `json` (le format par défaut) et `dot` (le format
-reconnu par Graphviz).
-
-Plus précisément, vous devriez produire un graphe orienté respectant les
-critères suivants:
-
-* Il y a un noeud qui représente la ligne du temps (`timeline`), avec son
-  nombre de pas de temps et les durées de ses pas de temps futurs
-* Pour chaque lien de transport (`link`), on a un noeud qui représente ce lien,
-  avec son identifiant
-* Pour chaque centrale (`plant`), on a un noeud qui représente la centrale,
-  avec son identifiant et ses puissances minimales/maximales pour chaque pas de
-  temps
-* Pour chaque zone (`zone`), on a un noeud qui représente la zone, avec son
-  identifiant et la demande électrique prévue, pour chaque pas de temps
-* Pour chaque centrale (`plant`), il existe un arc (une flèche) de cette
-  centrale vers la zone à laquelle elle appartient
-* Pour chaque lien de transport (`link`), il existe un arc (une flèche) de sa
-  zone source vers le lien, et du lien vers sa zone cible
-* Il n'y a pas de lien entre la ligne du temps et les autres composantes du
-  scénario
-
-Des exemples de fichiers au format DOT et au format PNG sont disponibles dans
-le répertoire [`images`](./images) du présent répertoire. Vous n'êtes pas tenus
-de respecter exactement le même style graphique que dans ces exemples, mais on
-devrait minimalement respecter les contraintes de style suivantes:
-
-* Les 4 types de noeuds (`link`, `plant`, `timeline`, `zone`) devraient avoir
-  une apparence qui permet de les distinguer facilement au niveau visuel
-* Les flèches doivent être orientées dans la bonne direction
-* Les relations entre centrale et zone doivent être représentées par une flèche
-  qui identifie la relation *faire partie de* plutôt qu'une simple flèche
-
-Afin de vous donner confiance que vos modifications ont été bien implémentées,
-vous devez également fournir des tests unitaires et des tests fonctionnels
-illustrant la nouvelle fonctionnalité.
-
-### Tâche 4: (`improve-json-errors`) **Déplacée au TP3**
-
-**Note**: la tâche 4 a été déplacée dans le 3e travail pratique. Vous n'avez
-donc pas à la compléter dans ce 2e travail pratique. La grille de correction
-plus bas a été modifiée en conséquence.
+Votre troisième tâche consistera à améliorer la rétroaction fournie en cas
+d'erreur, en indiquant la ligne à laquelle se trouve l'erreur, ainsi qu'un
+chemin identifiant la partie du document concernée. Vous devrez également vous
+assurer qu'aucune erreur de segmentation ne peut survenir, peu importe le
+fichier JSON fourni en entrée.
 
 ### Dépendance/indépendance entre les tâches
 
@@ -152,15 +97,15 @@ branches.
 
 ## Soumettre une contribution
 
-Un des objectifs de ce travail pratique est de vous habituer à soumettre vos
-modifications en utilisant les mécanismes offerts par le logiciel de contrôle
-de versions Git et les plateformes de développement collaboratif telles que
-GitLab. Plus précisément, vous devrez utiliser une *requête d'intégration* (en
-anglais, *merge request*, aussi parfois appelée *pull request*). Pour cela,
-vous devrez créer une branche pour chacune des tâches demandées. Afin de
-simplifier la correction, il est important de respecter **exactement** la
-nomenclature suggérée (`test-utils`, `memory-leak`, `dot-output` et
-`improve-json-errors`).
+Comme pour le deuxième travail pratique, un objectif de ce travail pratique est
+de soumettre vos modifications en utilisant les mécanismes offerts par le
+logiciel de contrôle de versions Git et les plateformes de développement
+collaboratif telles que GitLab. Plus précisément, vous devrez utiliser une
+*requête d'intégration* (en anglais, *merge request*, aussi parfois appelée
+*pull request*). Pour cela, vous devrez créer une branche pour chacune des
+tâches demandées. Afin de simplifier la correction, il est important de
+respecter **exactement** la nomenclature suggérée (`improve-style`,
+`cli-parsing`, et `improve-json-errors`).
 
 Dans un premier temps, vous devez répliquer (en anglais *fork*) le programme de
 base disponible. Assurez-vous de bien faire une copie **privée** (sinon les
@@ -168,11 +113,12 @@ autres étudiantes et étudiants du groupe pourront voir votre solution et vous
 serez alors responsable s'il y a plagiat). Ensuite, vous devrez donner accès
 à votre projet en mode *Maintainer* aux utilisateurs `blondin_al` et `dogny_g`.
 
-Supposons que vous avez complété la branche `test-utils` sur votre dépôt local
-et que vous souhaitez la partager. Alors il vous suffit de pousser la branche
-`test-utils` sur votre propre dépôt puis de créer une requête d'intégration de
-la branche `test-utils` à la branche `master` (toujours dans votre dépôt). Il
-est recommandé de vous inspirer de la requête d'exemple [du TP2 de l'automne
+Supposons que vous avez complété la branche `improve-style` sur votre dépôt
+local et que vous souhaitez la partager. Alors il vous suffit de pousser la
+branche `improve-style` sur votre propre dépôt puis de créer une requête
+d'intégration de la branche `improve-style` à la branche `master` (toujours
+dans votre dépôt). Il est recommandé de vous inspirer de la requête d'exemple
+[du TP2 de l'automne
 2017](https://gitlab.com/ablondin/inf3135-aut2017-tp2/merge_requests/1) pour un
 exemple de requête bien rédigée.
 
@@ -199,6 +145,8 @@ Actuellement, on peut invoquer différents tests unitaires et fonctionnels:
 # Tests unitaires
 $ make test
 $ make test-unit
+# Tests de gestion de la mémoire
+$ make test-valgrind
 # Tests fonctionnaires
 $ make test-bats
 ```
@@ -215,11 +163,11 @@ Afin d'éviter des pénalités, il est important de respecter les contraintes
 suivantes:
 
 - Votre projet doit être un clone (*fork*) privé du projet
-  <https://gitlab.com/inf3135-aut2023/inf3135-aut2023-tp2>. L'adjectif
+  <https://gitlab.com/inf3135-aut2023/inf3135-aut2023-tp3>. L'adjectif
   *privé* est très important si vous ne voulez pas que d'autres étudiants
   accèdent à votre solution!
 - Vos tâches doivent se trouver sur des branches nommées **exactement**
-  `test-utils`, `memory-leak`, `dot-output` et `improve-json-errors`
+  `improve-style`, `cli-parsing` et `improve-json-errors`
 - **Aucune requête d'intégration** ne doit être faite vers le dépôt public
   (sans quoi les autres étudiants pourront voir vos modifications!)
 - **Aucune requête d'intégration** ne doit être fusionnée sur la branche
@@ -235,7 +183,7 @@ pouvant aller jusqu'à **50%** de la note totale pourrait être appliquée.
 
 ## Remise
 
-Votre travail doit être remis au plus tard le **30 novembre 2023** à **23h59**.
+Votre travail doit être remis au plus tard le **29 décembre 2023** à **23h59**.
 À partir de minuit, une pénalité de **2% par heure** de retard sera appliquée.
 
 La remise se fait **obligatoirement** par l'intermédiaire de la plateforme
@@ -285,12 +233,14 @@ dans l'évaluation:
 * Les modifications ne brisent pas les tests déjà présents
 * S'il y a lieu, des tests sont ajoutés pour illustrer le fait que les
   nouvelles fonctionnalités ont été correctement implémentées
+* Dans le cas d'une refactorisation ou d'une amélioration de style, le
+  comportement du programme demeure inchangé
 
 La pondération pour chacune des tâches est distribuée comme suit:
 
 | Tâche                          | Documentation | Requête   |   Code    | Fonctionnalité |  Total    |
 | ------------------------------ | ------------- | --------- | --------- | -------------- | --------- |
-| Tâche 1: `test-utils`          |      5        |    10     |     5     |      10        |    30     |
-| Tâche 2: `memory-leak`         |      0        |    10     |     5     |      15        |    30     |
-| Tâche 3: `dot-output`          |      5        |    10     |     5     |      20        |    40     |
-| **Total**                      |   **10**      |  **30**   |  **15**   |    **45**      | **100**   |
+| Tâche 1: `improve-style`       |      5        |     5     |     5     |       5        |    20     |
+| Tâche 2: `cli-parsing`         |      5        |     5     |    15     |      15        |    40     |
+| Tâche 3: `improve-json-errors` |      5        |     5     |    15     |      15        |    40     |
+| **Total**                      |   **15**      |  **15**   |  **35**   |    **35**      | **100**   |
