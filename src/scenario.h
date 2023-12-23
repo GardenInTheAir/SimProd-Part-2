@@ -41,7 +41,7 @@ struct Scenario {
 // --------------
 
 /**
- * Initializes a scenario
+ * Initializes an empty scenario
  *
  * @param scenario  The scenario to initialize
  * @param timeline  The reference timeline

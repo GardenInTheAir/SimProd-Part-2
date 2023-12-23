@@ -63,6 +63,8 @@ void report_error_non_recognized_target(const char* target) {
 
 /**
  * Reports an error about having passed too many arguments
+ * 
+ * @param target The provided target
  */
 void report_error_too_many_arguments(const char* target) {
   fprintf(stderr, "Too many arguments for target '%s'\n", target);
@@ -81,11 +83,27 @@ void report_error_loading_json_from_file(json_error_t error) {
 // Help functions
 // --------------
 
+/**
+ * Checks if the command-line arguments indicates '-t' or '--to' as an option
+ *
+ * @param argc The number of arguments in the command-line
+ * @param argv The list of arguments in the command-line
+ * @param i	The index in argv where the option check should be done
+ * @return True if the option '-t' or '--to' is used, False if not
+ */
 bool uses_option_t(int argc, char** argv, int i) {
   return argc >= i + 1 &&
          (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--to") == 0);
 }
 
+/**
+ * Gets the chosen output format from the command-line
+ *
+ * @param argc The number of arguments in the command-line
+ * @param argv The list of arguments in the command-line
+ * @return enum representing the chosen format JSON or DOT depending on the
+ * 	entered parameters
+ */
 enum OutputFormat get_output_format(int argc, char** argv) {
   if (argc <= 2)
     return JSON_OUTPUT_FORMAT;
@@ -94,6 +112,13 @@ enum OutputFormat get_output_format(int argc, char** argv) {
       DOT_OUTPUT_FORMAT : JSON_OUTPUT_FORMAT;
 }
 
+/**
+ * Gets the input filename specified in the command-line
+ *
+ * @param argc The number of arguments in the command-line
+ * @param argv The list of arguments in the command-line
+ * @return the string containing the filename if available, None if not available
+ */
 const char* get_input_filename(int argc, char** argv) {
   if (uses_option_t(argc, argv, 2))
     return argc <= 4 ? NULL : argv[4];
@@ -117,6 +142,9 @@ bool is_target_supported(const char* target) {
 
 /**
  * Processes the 'plan' target
+ * 
+ * @param argc The number of arguments in the command-line
+ * @param argv The list of arguments in the command-line
  */
 void process_plan_target(int argc, char* argv[]) {
   if (argc >= 4) {
