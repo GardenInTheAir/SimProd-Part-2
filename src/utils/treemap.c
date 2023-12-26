@@ -8,9 +8,9 @@
 // --------------
 
 /**
- * Return the node associated with a given key in a tree map
+ * Returns the node associated with a given key in a tree map
  *
- * Note: if the key does not exist in the tree map, return NULL.
+ * Note: if the key does not exist in the tree map, returns NULL.
  *
  * @param node  The current node
  * @param key   The key to search
@@ -32,7 +32,7 @@ struct TreeNode* treemap_get_node(struct TreeNode* node,
 }
 
 /**
- * Insert a key-value node in a tree map
+ * Inserts a key-value node in a tree map
  *
  * @param node   The current node
  * @param key    The key to insert
@@ -55,7 +55,7 @@ void treemap_insert_node(struct TreeNode** node,
 }
 
 /**
- * Print the tree map starting from the given node
+ * Prints the tree map starting from the given node
  *
  * @param node  The current node
  */
@@ -68,7 +68,7 @@ void treemap_print_node(const struct TreeNode* node) {
 }
 
 /**
- * Delete all nodes referenced by the given node
+ * Deletes all nodes referenced by the given node
  *
  * @param node  The current node
  */
@@ -86,7 +86,7 @@ void treemap_delete_node(struct TreeNode* node) {
  *
  * @param node  The root of the subtree
  * @param t     The treemap
- * @return      true if and only if all nodes in the given subtree occurs in
+ * @return      True if and only if all nodes in the given subtree occurs in
  *              the given treemap
  */
 bool treemap_subtree_nodes_are_contained_in(const struct TreeNode* node,

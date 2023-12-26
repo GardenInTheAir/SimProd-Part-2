@@ -17,7 +17,7 @@ struct StringArray {
 // --------------
 
 /**
- * Initializes an array of strings
+ * Initializes an empty array of strings
  *
  * @param sa  The string array to initialize
  */
@@ -37,7 +37,7 @@ void string_array_delete(struct StringArray* sa);
 // ---------
 
 /**
- * Set the value for the given key in a tree map
+ * Sets the value for the given key in a tree map
  *
  * @param sa  The string array to which we append
  * @param s   The string to append

@@ -89,7 +89,7 @@ void report_error_loading_json_from_file(json_error_t error) {
  * @param argc The number of arguments in the command-line
  * @param argv The list of arguments in the command-line
  * @param i	The index in argv where the option check should be done
- * @return True if the option '-t' or '--to' is used, False if not
+ * @return 	True if the option '-t' or '--to' is used, False if not
  */
 bool uses_option_t(int argc, char** argv, int i) {
   return argc >= i + 1 &&
@@ -101,8 +101,8 @@ bool uses_option_t(int argc, char** argv, int i) {
  *
  * @param argc The number of arguments in the command-line
  * @param argv The list of arguments in the command-line
- * @return enum representing the chosen format JSON or DOT depending on the
- * 	entered parameters
+ * @return 	enum representing the chosen format JSON or DOT depending on the
+ * 		entered parameters
  */
 enum OutputFormat get_output_format(int argc, char** argv) {
   if (argc <= 2)
@@ -117,7 +117,8 @@ enum OutputFormat get_output_format(int argc, char** argv) {
  *
  * @param argc The number of arguments in the command-line
  * @param argv The list of arguments in the command-line
- * @return the string containing the filename if available, None if not available
+ * @return 	The string containing the filename if available,
+ * 		None if not available
  */
 const char* get_input_filename(int argc, char** argv) {
   if (uses_option_t(argc, argv, 2))
@@ -133,7 +134,7 @@ const char* get_input_filename(int argc, char** argv) {
  * Indicates if the given target is supported
  *
  * @param target  The invoked target
- * @return        true if and only if the target is supported
+ * @return        True if and only if the target is supported
  */
 bool is_target_supported(const char* target) {
   return strcmp(target, "scenario") == 0 ||
