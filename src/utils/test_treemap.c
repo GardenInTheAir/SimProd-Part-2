@@ -7,15 +7,19 @@
  */
 void test_empty_treemap(void) {
   diag("Initializing an empty treemap");
+  
+  // Setup
   struct Treemap t;
   treemap_initialize(&t);
   struct StringArray sa;
   treemap_compute_keys(&t, &sa);
 
+  // Checks
   ok(!treemap_has_key(&t, "key"), "treemap_has_key(key) is false");
   cmp_ok(treemap_get(&t, "key"), "==", 0.0, "treemap_get(key) == 0.0");
   cmp_ok(sa.size, "==", 0, "size of string array keys is 0");
 
+  // Teardown
   string_array_delete(&sa);
   treemap_delete(&t);
 }
@@ -25,12 +29,15 @@ void test_empty_treemap(void) {
  */
 void test_size_one_treemap(void) {
   diag("Initializing a treemap with one entry");
+  
+  // Setup
   struct Treemap t;
   treemap_initialize(&t);
   treemap_set(&t, "alpha", 1.0);
   struct StringArray sa;
   treemap_compute_keys(&t, &sa);
 
+  // Checks
   ok(treemap_has_key(&t, "alpha"), "treemap_has_key(alpha) is true");
   ok(!treemap_has_key(&t, "key"), "treemap_has_key(key) is false");
   cmp_ok(treemap_get(&t, "alpha"), "==", 1.0, "treemap_get(alpha) == 1.0");
@@ -39,10 +46,13 @@ void test_size_one_treemap(void) {
   is(sa.strings[0], "alpha", "first string in string array is \"alpha\"");
 
   diag("Updating key \"alpha\" with value 2.0");
+  
+  // Checks
   treemap_set(&t, "alpha", 2.0);
   ok(treemap_has_key(&t, "alpha"), "treemap_has_key(alpha) is true");
   cmp_ok(treemap_get(&t, "alpha"), "==", 2.0, "treemap_get(alpha) == 2.0");
 
+  // Teardown
   string_array_delete(&sa);
   treemap_delete(&t);
 }
@@ -52,6 +62,7 @@ void test_size_one_treemap(void) {
  */
 void test_size_two_treemap(void) {
   diag("Initializing a treemap with two entries");
+  // Setup
   struct Treemap t;
   treemap_initialize(&t);
   treemap_set(&t, "beta", 2.0);
@@ -59,6 +70,7 @@ void test_size_two_treemap(void) {
   struct StringArray sa;
   treemap_compute_keys(&t, &sa);
 
+  // Checks
   ok(treemap_has_key(&t, "alpha"), "treemap_has_key(alpha) is true");
   ok(treemap_has_key(&t, "beta"), "treemap_has_key(beta) is true");
   ok(!treemap_has_key(&t, "key"), "treemap_has_key(key) is false");
@@ -70,10 +82,13 @@ void test_size_two_treemap(void) {
   is(sa.strings[1], "beta", "first string in string array is \"beta\"");
 
   diag("Updating key \"alpha\" with value 2.0");
+  
+  // Checks
   treemap_set(&t, "alpha", 2.0);
   ok(treemap_has_key(&t, "alpha"), "treemap_has_key(alpha) is true");
   cmp_ok(treemap_get(&t, "alpha"), "==", 2.0, "treemap_get(alpha) == 2.0");
 
+  // Teardown
   string_array_delete(&sa);
   treemap_delete(&t);
 }
@@ -83,6 +98,8 @@ void test_size_two_treemap(void) {
  */
 void test_treemap_are_equal(void) {
   diag("Testing treemap equality");
+  
+  // Setup
   struct TestCase {
     struct Treemap* t1;
     struct Treemap* t2;
@@ -114,6 +131,7 @@ void test_treemap_are_equal(void) {
   };
   int num_test_cases = sizeof(test_cases) / sizeof(struct TestCase);
 
+  // Checks
   for (int tc = 0; tc < num_test_cases; ++tc)
     cmp_ok(treemap_are_equal(test_cases[tc].t1,
                              test_cases[tc].t2) ? true : false,
@@ -123,6 +141,7 @@ void test_treemap_are_equal(void) {
            tc,
            test_cases[tc].equal ? "true" : "false");
 
+  // Teardown
   treemap_delete(&t_e);
   treemap_delete(&t_a1);
   treemap_delete(&t_a2);
