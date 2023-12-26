@@ -127,6 +127,70 @@ const char* get_input_filename(int argc, char** argv) {
     return argv[2];
 }
 
+/**
+ * Builds a scenario based on the provided input filename.
+ * 
+ * If no filename is provided (NULL), the built scenario is empty.
+ *
+ * @param scenario         The scenario to build
+ * @param input_filename   The input filename
+ */
+void build_scenario_from_inputfile(struct Scenario* scenario, const char* input_filename) {
+  if (input_filename == NULL) {
+    struct Timeline timeline;
+    timeline_initialize(&timeline, 0, NULL);
+    scenario_initialize(scenario, &timeline);
+    timeline_free(&timeline);
+  } else {
+    json_error_t error;
+    json_t* json_input = json_load_file(input_filename, 0, &error);
+    if (!json_input) {
+      report_error_loading_json_from_file(error);
+      exit(1);
+    }
+    scenario_from_json(scenario, json_input);
+    json_decref(json_input);
+  }
+}
+
+/**
+ * Builds a plan based on the provided input filename.
+ * 
+ * If no filename is provided (NULL), the built plan is empty.
+ *
+ * @param argc The number of arguments in the command-line
+ * @param argv The list of arguments in the command-line
+ * @param plan The plan to build
+ */
+void build_plan_from_inputfile(int argc, char* argv[], struct Plan* plan) {
+  if (argc == 2) {
+    struct Timeline timeline;
+    timeline_initialize(&timeline, 0, NULL);
+    plan_initialize(plan, &timeline);
+    timeline_free(&timeline);
+  } else {
+    const char* input_filename = argv[2];
+    json_error_t error;
+    json_t* json_input = json_load_file(input_filename, 0, &error);
+    if (!json_input) {
+      report_error_loading_json_from_file(error);
+      exit(1);
+    }
+    plan_from_json(plan, json_input);
+    json_decref(json_input);
+  }
+}
+
+/**
+ * Prints the JSON output to stdout with proper formatting.
+ *
+ * @param json_output The JSON output to print
+ */
+void print_json_output(json_t* json_output) {
+  json_dumpf(json_output, stdout, JSON_INDENT(2));
+  printf("\n");
+}
+
 // Targets
 // -------
 
@@ -153,29 +217,13 @@ void process_plan_target(int argc, char* argv[]) {
     exit(1);
   }
 
-  json_t* json_output;
   struct Plan plan;
-  if (argc == 2) {
-    struct Timeline timeline;
-    timeline_initialize(&timeline, 0, NULL);
-    plan_initialize(&plan, &timeline);
-    timeline_free(&timeline);
-    json_output = plan_to_json(&plan);
-  } else {
-    const char* input_filename = argv[2];
-    json_error_t error;
-    json_t* json_input = json_load_file(input_filename, 0, &error);
-    if (!json_input) {
-      report_error_loading_json_from_file(error);
-      exit(1);
-    }
-    plan_from_json(&plan, json_input);
-    json_decref(json_input);
-    json_output = plan_to_json(&plan);
-  }
-  json_dumpf(json_output, stdout, JSON_INDENT(2));
-  printf("\n");
+  build_plan_from_inputfile(argc, argv, &plan);
+  
+  json_t* json_output = plan_to_json(&plan);
+  print_json_output(json_output);
   json_decref(json_output);
+  
   plan_free(&plan);
 }
 
@@ -193,32 +241,17 @@ void process_scenario_target(int argc, char* argv[]) {
 
   struct Scenario scenario;
   const char* input_filename = get_input_filename(argc, argv);
-  if (input_filename == NULL) {
-    struct Timeline timeline;
-    timeline_initialize(&timeline, 0, NULL);
-    scenario_initialize(&scenario, &timeline);
-    timeline_free(&timeline);
-  } else {
-    const char* input_filename = argv[2];
-    json_error_t error;
-    json_t* json_input = json_load_file(input_filename, 0, &error);
-    if (!json_input) {
-      report_error_loading_json_from_file(error);
-      exit(1);
-    }
-    scenario_from_json(&scenario, json_input);
-    json_decref(json_input);
-  }
-
+  build_scenario_from_inputfile(&scenario, input_filename);
+  
   enum OutputFormat of = get_output_format(argc, argv);
   if (of == JSON_OUTPUT_FORMAT) {
     json_t* json_output = scenario_to_json(&scenario);
-    json_dumpf(json_output, stdout, JSON_INDENT(2));
-    printf("\n");
+    print_json_output(json_output);
     json_decref(json_output);
   } else {
     dot_print_scenario(&scenario);
   }
+  
   scenario_free(&scenario);
 }
 
