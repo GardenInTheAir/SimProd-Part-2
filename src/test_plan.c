@@ -15,6 +15,8 @@
  * @param j_plan  The JSON value of a plan
  */
 void test_plan_json_shape(const json_t* j_plan) {
+  
+  // Checks
   ok(json_is_object(j_plan), "json value is an object");
   cmp_ok(json_object_size(j_plan), "==", 2, "json object has size 2");
   const json_t* j_productions = json_object_get(j_plan, "productions");
@@ -30,7 +32,7 @@ void test_plan_json_shape(const json_t* j_plan) {
 
 // An example of an empty plan
 struct EmptyPlanExample {
-  struct Plan plan;         // The scenario
+  struct Plan plan;         // The plan
   struct Timeline timeline; // The timeline
 };
 
@@ -61,14 +63,18 @@ void empty_plan_example_free(struct EmptyPlanExample* example) {
  */
 void test_empty_plan_initialize(void) {
   diag("Testing plan_initialize");
+  
+  // Setup
   struct EmptyPlanExample example;
   empty_plan_example_initialize(&example);
   const struct Plan* plan = &example.plan;
   const struct Timeline* timeline = &example.timeline;
-
+  
+  // Checks
   ok(timeline_are_equal(&plan->timeline, timeline),
      "plan timeline is equal to the provided timeline");
-
+  
+  // Teardown
   empty_plan_example_free(&example);
 }
 
@@ -77,6 +83,8 @@ void test_empty_plan_initialize(void) {
  */
 void test_empty_plan_to_json(void) {
   diag("Testing plan_to_json");
+  
+  // Setup
   struct EmptyPlanExample example;
   empty_plan_example_initialize(&example);
   const struct Plan* plan = &example.plan;
@@ -104,6 +112,8 @@ void test_empty_plan_to_json(void) {
  */
 void test_empty_plan_from_json(void) {
   diag("Testing plan_from_json");
+  
+  // Setup
   struct EmptyPlanExample example;
   empty_plan_example_initialize(&example);
   const struct Plan* plan = &example.plan;
@@ -150,7 +160,7 @@ struct PlanWithProductionsExample {
  * @param example  The example to initialize
  */
 void plan_with_productions_example_initialize(
-  struct PlanWithProductionsExample* example) {
+  	struct PlanWithProductionsExample* example) {
   diag("Building a plan with productions");
   int durations[] = {10, 30, 60};
   timeline_initialize(&example->timeline, 3, durations);
@@ -177,7 +187,7 @@ void plan_with_productions_example_initialize(
  * @param example  The example to free
  */
 void plan_with_productions_example_free(
-  struct PlanWithProductionsExample* example) {
+	struct PlanWithProductionsExample* example) {
   plan_free(&example->plan);
   timeline_free(&example->timeline);
 }
@@ -186,9 +196,12 @@ void plan_with_productions_example_free(
  * Tests the plan_initialize function on an example of a plan with productions
  */
 void test_plan_with_productions_initialize(void) {
+  
+  // Setup
   struct PlanWithProductionsExample example;
   plan_with_productions_example_initialize(&example);
-
+  
+  // Checks
   ok(timeline_are_equal(&example.plan.timeline, &example.timeline),
      "plan timeline is equal to the provided timeline");
   for (int t = 0; t < 3; ++t) {
@@ -206,6 +219,7 @@ void test_plan_with_productions_initialize(void) {
            example.productions_plant2[t]);
   }
 
+  // Teardown
   plan_with_productions_example_free(&example);
 }
 
@@ -214,6 +228,8 @@ void test_plan_with_productions_initialize(void) {
  */
 void test_plan_with_productions_to_json(void) {
   diag("Testing plan_to_json");
+  
+  // Setup
   struct PlanWithProductionsExample example;
   plan_with_productions_example_initialize(&example);
   const struct Plan* plan = &example.plan;
@@ -261,6 +277,8 @@ void test_plan_with_productions_to_json(void) {
  */
 void test_plan_with_productions_from_json(void) {
   diag("Testing plan_from_json");
+  
+  // Setup
   struct PlanWithProductionsExample example;
   plan_with_productions_example_initialize(&example);
   const struct Plan* plan = &example.plan;
