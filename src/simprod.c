@@ -4,6 +4,9 @@
 
 #include <jansson.h>
 
+#include <stdbool.h>
+#include <argp.h>
+
 #include "component/link.h"
 #include "component/zone.h"
 #include "dot.h"
@@ -162,14 +165,13 @@ void build_scenario_from_inputfile(struct Scenario* scenario, const char* input_
  * @param argv The list of arguments in the command-line
  * @param plan The plan to build
  */
-void build_plan_from_inputfile(int argc, char* argv[], struct Plan* plan) {
-  if (argc == 2) {
+void build_plan_from_inputfile(struct Plan* plan, const char* input_filename) {
+  if (input_filename == NULL) {
     struct Timeline timeline;
     timeline_initialize(&timeline, 0, NULL);
     plan_initialize(plan, &timeline);
     timeline_free(&timeline);
   } else {
-    const char* input_filename = argv[2];
     json_error_t error;
     json_t* json_input = json_load_file(input_filename, 0, &error);
     if (!json_input) {
@@ -211,14 +213,9 @@ bool is_target_supported(const char* target) {
  * @param argc The number of arguments in the command-line
  * @param argv The list of arguments in the command-line
  */
-void process_plan_target(int argc, char* argv[]) {
-  if (argc >= 4) {
-    report_error_too_many_arguments("plan");
-    exit(1);
-  }
-
+void process_plan_target(const char* input_filename) {
   struct Plan plan;
-  build_plan_from_inputfile(argc, argv, &plan);
+  build_plan_from_inputfile(&plan, input_filename);
   
   json_t* json_output = plan_to_json(&plan);
   print_json_output(json_output);
@@ -258,18 +255,101 @@ void process_scenario_target(int argc, char* argv[]) {
 // Main
 // ----
 
-int main(int argc, char* argv[]) {
-  if (argc == 1) {
-    printf(USAGE);
-    exit(0);
-  } else if (!is_target_supported(argv[1])) {
-    report_error_non_recognized_target(argv[1]);
-    exit(1);
-  }
+// Struct to hold command-line arguments
+struct arguments {
+    const char *target;
+    enum OutputFormat output_format;
+    const char *input_filename;
+};
 
-  if (strcmp(argv[1], "plan") == 0)
-    process_plan_target(argc, argv);
-  else if (strcmp(argv[1], "scenario") == 0)
-    process_scenario_target(argc, argv);
-  return 0;
+// Parse command-line options
+static struct argp_option options[] = {
+    {"to", 't', "OUTPUT FORMAT", 0, "Set the output format as json (default) or dot", 0},
+    {0}
+};
+
+// Parse command-line options
+static error_t parse_opt(int key, char *arg, struct argp_state *state) {
+    struct arguments *arguments = state->input;
+
+    switch (key) {
+        case 't':
+          if (strcmp(state->argv[1], "plan") == 0) {
+            fprintf(stderr, "Unsupported option for the target 'plan'\n");
+            fprintf(stderr, USAGE);
+            exit(1);
+          } else {
+          
+            if (arg == NULL) {
+              arguments->output_format = JSON_OUTPUT_FORMAT;
+            } else if (strcmp(arg, "json") == 0) {
+                  arguments->output_format = JSON_OUTPUT_FORMAT;
+              } else if (strcmp(arg, "dot") == 0) {
+                  arguments->output_format = DOT_OUTPUT_FORMAT;
+              } else {
+                  fprintf(stderr, "Unsupported output format: %s\n", arg);
+                  fprintf(stderr, USAGE);
+                  exit(1);
+              }
+          }
+            break;
+        case ARGP_KEY_ARG:
+            if (state->arg_num == 0) {
+                arguments->target = arg;
+            } else if (state->arg_num == 1) {
+                arguments->input_filename = arg;
+            } else {
+                fprintf(stderr, "Too many arguments\n");
+                fprintf(stderr, USAGE);
+                exit(1);
+            }
+            break;
+        case ARGP_KEY_END:
+            if (state->arg_num < 1) {
+                printf(USAGE);
+                exit(0);
+            }
+            break;
+        default:
+            return ARGP_ERR_UNKNOWN;
+    }
+
+    return 0;
+}
+
+// Define the argp structure
+static struct argp argp = {options, parse_opt, "TARGET [INPUT_FILE]", 0, 0, 0, 0};
+
+int main(int argc, char *argv[]) {
+    struct arguments arguments;
+    // Set defaults for input_filename and output_format
+    arguments.input_filename = NULL;
+    arguments.output_format = JSON_OUTPUT_FORMAT;
+
+    // Parse command-line arguments
+    argp_parse(&argp, argc, argv, 0, 0, &arguments);
+
+    if (!is_target_supported(arguments.target)) {
+        report_error_non_recognized_target(arguments.target);
+        exit(1);
+    }
+
+    if (strcmp(arguments.target, "plan") == 0) {
+        process_plan_target(arguments.input_filename);
+    } else if (strcmp(arguments.target, "scenario") == 0) {
+        struct Scenario scenario;
+        build_scenario_from_inputfile(&scenario, arguments.input_filename);
+
+        if (arguments.output_format == JSON_OUTPUT_FORMAT) {
+            json_t *json_output = scenario_to_json(&scenario);
+            print_json_output(json_output);
+            json_decref(json_output);
+        } else {
+            dot_print_scenario(&scenario);
+        }
+
+        scenario_free(&scenario);
+    }
+
+    return 0;
 }
