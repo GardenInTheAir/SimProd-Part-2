@@ -65,16 +65,6 @@ void report_error_non_recognized_target(const char* target) {
 }
 
 /**
- * Reports an error about having passed too many arguments
- * 
- * @param target The provided target
- */
-void report_error_too_many_arguments(const char* target) {
-  fprintf(stderr, "Too many arguments for target '%s'\n", target);
-  fprintf(stderr, USAGE);
-}
-
-/**
  * Reports an error about loading a JSON value from a file
  *
  * @param error  The error found by Jansson
@@ -85,50 +75,6 @@ void report_error_loading_json_from_file(json_error_t error) {
 
 // Help functions
 // --------------
-
-/**
- * Checks if the command-line arguments indicates '-t' or '--to' as an option
- *
- * @param argc The number of arguments in the command-line
- * @param argv The list of arguments in the command-line
- * @param i	The index in argv where the option check should be done
- * @return 	True if the option '-t' or '--to' is used, False if not
- */
-bool uses_option_t(int argc, char** argv, int i) {
-  return argc >= i + 1 &&
-         (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--to") == 0);
-}
-
-/**
- * Gets the chosen output format from the command-line
- *
- * @param argc The number of arguments in the command-line
- * @param argv The list of arguments in the command-line
- * @return 	enum representing the chosen format JSON or DOT depending on the
- * 		entered parameters
- */
-enum OutputFormat get_output_format(int argc, char** argv) {
-  if (argc <= 2)
-    return JSON_OUTPUT_FORMAT;
-  if (uses_option_t(argc, argv, argc - 2))
-    return strcmp(argv[argc - 1], "dot") == 0 ?
-      DOT_OUTPUT_FORMAT : JSON_OUTPUT_FORMAT;
-}
-
-/**
- * Gets the input filename specified in the command-line
- *
- * @param argc The number of arguments in the command-line
- * @param argv The list of arguments in the command-line
- * @return 	The string containing the filename if available,
- * 		None if not available
- */
-const char* get_input_filename(int argc, char** argv) {
-  if (uses_option_t(argc, argv, 2))
-    return argc <= 4 ? NULL : argv[4];
-  else
-    return argv[2];
-}
 
 /**
  * Builds a scenario based on the provided input filename.
@@ -230,17 +176,10 @@ void process_plan_target(const char* input_filename) {
  * @param argc  The number of application arguments
  * @param argv  The application arguments
  */
-void process_scenario_target(int argc, char* argv[]) {
-  if (argc >= 6) {
-    report_error_too_many_arguments("scenario");
-    exit(1);
-  }
-
+void process_scenario_target(const char* input_filename, enum OutputFormat of) {
   struct Scenario scenario;
-  const char* input_filename = get_input_filename(argc, argv);
   build_scenario_from_inputfile(&scenario, input_filename);
   
-  enum OutputFormat of = get_output_format(argc, argv);
   if (of == JSON_OUTPUT_FORMAT) {
     json_t* json_output = scenario_to_json(&scenario);
     print_json_output(json_output);
@@ -252,73 +191,77 @@ void process_scenario_target(int argc, char* argv[]) {
   scenario_free(&scenario);
 }
 
-// Main
-// ----
+// Arguments parsing helpers
+// -------------------------
 
-// Struct to hold command-line arguments
+// Structure holding command-line arguments
 struct arguments {
-    const char *target;
-    enum OutputFormat output_format;
-    const char *input_filename;
+  const char *target;			// The target
+  enum OutputFormat output_format;	// The output format
+  const char *input_filename;		// The input filename
 };
 
-// Parse command-line options
+// Structure holding command-line options
 static struct argp_option options[] = {
-    {"to", 't', "OUTPUT FORMAT", 0, "Set the output format as json (default) or dot", 0},
-    {0}
+  {"to", 't', "OUTPUT FORMAT", 0, "Set the output format as json or dot", 0},
+  {0}
 };
 
-// Parse command-line options
+/** Parse command-line options using the Argp library
+ *
+ * @param key		The option key
+ * @param arg		The option argument
+ * @param state	The Argp state containing the current parsing state
+ * @return		0 on parsing success or ARGP_ERR_UNKNOWN on unknown option 
+ * 			or other error code
+ */
 static error_t parse_opt(int key, char *arg, struct argp_state *state) {
-    struct arguments *arguments = state->input;
-
-    switch (key) {
-        case 't':
-          if (strcmp(state->argv[1], "plan") == 0) {
-            fprintf(stderr, "Unsupported option for the target 'plan'\n");
-            fprintf(stderr, USAGE);
-            exit(1);
-          } else {
-          
-            if (arg == NULL) {
-              arguments->output_format = JSON_OUTPUT_FORMAT;
-            } else if (strcmp(arg, "json") == 0) {
-                  arguments->output_format = JSON_OUTPUT_FORMAT;
-              } else if (strcmp(arg, "dot") == 0) {
-                  arguments->output_format = DOT_OUTPUT_FORMAT;
-              } else {
-                  fprintf(stderr, "Unsupported output format: %s\n", arg);
-                  fprintf(stderr, USAGE);
-                  exit(1);
-              }
-          }
-            break;
-        case ARGP_KEY_ARG:
-            if (state->arg_num == 0) {
-                arguments->target = arg;
-            } else if (state->arg_num == 1) {
-                arguments->input_filename = arg;
-            } else {
-                fprintf(stderr, "Too many arguments\n");
-                fprintf(stderr, USAGE);
-                exit(1);
-            }
-            break;
-        case ARGP_KEY_END:
-            if (state->arg_num < 1) {
-                printf(USAGE);
-                exit(0);
-            }
-            break;
-        default:
-            return ARGP_ERR_UNKNOWN;
-    }
-
-    return 0;
+  struct arguments *arguments = state->input;
+  switch (key) {
+    case 't':
+      if (strcmp(state->argv[1], "plan") == 0) {
+        fprintf(stderr, "Unsupported option for the target 'plan'\n");
+        fprintf(stderr, USAGE);
+        exit(1);
+      } else {
+        if (arg == NULL || strcmp(arg, "json") == 0 || strcmp(arg, "dot") == 0) {
+          arguments->output_format = (arg != NULL && strcmp(arg, "dot") == 0) ?
+          DOT_OUTPUT_FORMAT : JSON_OUTPUT_FORMAT;
+        } else {
+          fprintf(stderr, "Unsupported output format: %s\n", arg);
+          fprintf(stderr, USAGE);
+          exit(1);
+        }
+      }
+      break;
+    case ARGP_KEY_ARG:
+      if (state->arg_num == 0) {
+        arguments->target = arg;
+      } else if (state->arg_num == 1) {
+        arguments->input_filename = arg;
+      } else {
+        fprintf(stderr, "Too many arguments\n");
+        fprintf(stderr, USAGE);
+        exit(1);
+      }
+      break;
+    case ARGP_KEY_END:
+      if (state->arg_num < 1) {
+        printf(USAGE);
+        exit(0);
+      }
+      break;
+    default:
+      return ARGP_ERR_UNKNOWN;
+  }
+  return 0;
 }
 
-// Define the argp structure
+// Structure defining the argp parser
 static struct argp argp = {options, parse_opt, "TARGET [INPUT_FILE]", 0, 0, 0, 0};
+
+// Main
+// ----
 
 int main(int argc, char *argv[]) {
     struct arguments arguments;
@@ -337,18 +280,7 @@ int main(int argc, char *argv[]) {
     if (strcmp(arguments.target, "plan") == 0) {
         process_plan_target(arguments.input_filename);
     } else if (strcmp(arguments.target, "scenario") == 0) {
-        struct Scenario scenario;
-        build_scenario_from_inputfile(&scenario, arguments.input_filename);
-
-        if (arguments.output_format == JSON_OUTPUT_FORMAT) {
-            json_t *json_output = scenario_to_json(&scenario);
-            print_json_output(json_output);
-            json_decref(json_output);
-        } else {
-            dot_print_scenario(&scenario);
-        }
-
-        scenario_free(&scenario);
+        process_scenario_target(arguments.input_filename, arguments.output_format);
     }
 
     return 0;
