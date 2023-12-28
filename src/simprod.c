@@ -207,7 +207,8 @@ static struct argp_option options[] = {
   {0}
 };
 
-/** Parse command-line options using the Argp library
+/** 
+ * Parse command-line options using the Argp library
  *
  * @param key		The option key
  * @param arg		The option argument
