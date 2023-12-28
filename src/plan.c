@@ -2,6 +2,18 @@
 
 #include "validation.h"
 
+// Error messages
+// --------------
+
+void error_array_plan(int error_code, const char* key_name) {
+  if (error_code == 1) {
+      fprintf(stderr,
+      	"\t- Cause of the error : The value for the key \" %s \" of productions is not an array\n"
+      	, key_name);
+      exit(1);
+    }
+}
+
 // Initialization
 // --------------
 
@@ -27,7 +39,9 @@ void plan_from_json(struct Plan* plan, json_t* j) {
   const char* plant_id;
   json_t* j_plant_productions;
   json_object_foreach(j_productions, plant_id, j_plant_productions) {
-    ensure_json_is_array(j_plant_productions);
+    int is_array = ensure_json_is_array(j_plant_productions);
+    error_array_plan(is_array, plant_id);
+    
     for (int t = 0; t < json_array_size(j_plant_productions); ++t)
       plan_set_production(plan, t, plant_id,
                           json_real_value(json_array_get(j_plant_productions, t)));

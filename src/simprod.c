@@ -70,7 +70,11 @@ void report_error_non_recognized_target(const char* target) {
  * @param error  The error found by Jansson
  */
 void report_error_loading_json_from_file(json_error_t error) {
-  fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
+  fprintf(stderr, "Problem while loading JSON file.\n\
+  	\t- Error on line number : %d\n\
+  	\t- Cause of the error : %s\n", 
+  	error.line, error.text);
+  fprintf(stderr, USAGE);
 }
 
 // Help functions

@@ -20,7 +20,7 @@ void ensure_zone_identifiers_are_the_same(const char* id1, const char* id2) {
 
 void ensure_json_is_string(const json_t* j) {
   if (!json_is_string(j)) {
-    fprintf(stderr, "JSON value is not a string\n");
+    fprintf(stderr, "XhereX JSON value is not a string\n");
     exit(1);
   }
 }
@@ -32,33 +32,40 @@ void ensure_json_is_object(const json_t* j) {
   }
 }
 
-void ensure_json_is_array(const json_t* j) {
+int ensure_json_is_array(const json_t* j) {
   if (!json_is_array(j)) {
-    fprintf(stderr, "JSON value is not an array\n");
-    exit(1);
+    fprintf(stderr, "XX JSON value is not an array\n");
+    return 1;
   }
+  return 0;
 }
 
-void ensure_json_is_array_of_integers(const json_t* j) {
-  ensure_json_is_array(j);
+int ensure_json_is_array_of_integers(const json_t* j) {
+  int is_array = ensure_json_is_array(j);
+  if (is_array == 1) return 1;
   int size = json_array_size(j);
-  for (int i = 0; i < size; ++i)
+  for (int i = 0; i < size; ++i) {
     if (!json_is_integer(json_array_get(j, i))) {
       fprintf(stderr,
-              "The value at index %d of JSON array is not an integer\n",
-              i);
-      exit(1);
+              "XX The value number %d of JSON array is not an integer\n",
+              i+1);
+      return 2;
     }
+  }
+  return 0;
 }
 
-void ensure_json_is_array_of_numbers(const json_t* j) {
-  ensure_json_is_array(j);
+int ensure_json_is_array_of_numbers(const json_t* j) {
+  int is_array = ensure_json_is_array(j);
+  if (is_array == 1) return 1;
   int size = json_array_size(j);
-  for (int i = 0; i < size; ++i)
+  for (int i = 0; i < size; ++i) {
     if (!json_is_number(json_array_get(j, i))) {
-      fprintf(stderr, "The value at index %d of JSON array is not a number\n", i);
-      exit(1);
+      fprintf(stderr, "The value number %d of JSON array is not a number\n", i+1);
+      return 2;
     }
+  }
+  return 0;
 }
 
 // JSON object content
@@ -84,7 +91,8 @@ void ensure_json_object_contains_key(const json_t* j, const char* key) {
 // ------------------
 
 void ensure_json_array_has_size(const json_t* j, int size) {
-  ensure_json_is_array(j);
+  int is_array = ensure_json_is_array(j);
+  if (is_array == 1) exit(1);
   if (json_array_size(j) != size) {
     fprintf(stderr, "Size of JSON array is not %d\n", size);
     exit(1);

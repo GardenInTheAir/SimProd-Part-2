@@ -7,6 +7,18 @@
 #include "timeline.h"
 #include "validation.h"
 
+// Error messages
+// --------------
+
+void error_array_scenario(int error_code, char* key_name, const char* json_value) {
+  if (error_code == 1) {
+      fprintf(stderr,
+    	"\t- Cause of the error : The %s value \" %s \" to be added is not an array\n"
+      	, key_name, json_value);
+      exit(1);
+    }
+}
+
 // Helpers
 // -------
 
@@ -18,7 +30,9 @@
  */
 void scenario_add_links_from_json(struct Scenario* scenario,
                                   const json_t* j_links) {
-  ensure_json_is_array(j_links);
+  int is_array = ensure_json_is_array(j_links);
+  error_array_scenario(is_array, "link", json_string_value(j_links));
+  
   int num_links = json_array_size(j_links);
   for (int l = 0; l < num_links; ++l) {
     json_t* j_link = json_array_get(j_links, l);
@@ -43,7 +57,9 @@ void scenario_add_links_from_json(struct Scenario* scenario,
  */
 void scenario_add_plants_from_json(struct Scenario* scenario,
                                    const json_t* j_plants) {
-  ensure_json_is_array(j_plants);
+  int is_array = ensure_json_is_array(j_plants);
+  error_array_scenario(is_array, "plant", json_string_value(j_plants));
+  
   int num_plants = json_array_size(j_plants);
   for (int p = 0; p < num_plants; ++p) {
     json_t* j_plant = json_array_get(j_plants, p);
@@ -65,7 +81,9 @@ void scenario_add_plants_from_json(struct Scenario* scenario,
  */
 void scenario_add_zones_from_json(struct Scenario* scenario,
                                   const json_t* j_zones) {
-  ensure_json_is_array(j_zones);
+  int is_array = ensure_json_is_array(j_zones);
+  error_array_scenario(is_array, "zone", json_string_value(j_zones));
+  
   int num_zones = json_array_size(j_zones);
   for (int z = 0; z < num_zones; ++z) {
     json_t* j_zone = json_array_get(j_zones, z);

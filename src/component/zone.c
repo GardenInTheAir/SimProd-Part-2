@@ -7,6 +7,30 @@
 #include "timeline.h"
 #include "validation.h"
 
+// Error messages
+// --------------
+
+void error_array_zone(int error_code, char* key_name, const char* zone_id) {
+  if (error_code == 1) {
+    fprintf(stderr,
+    	"\t- Cause of the error : The value for the key \" %s \" of the zone \" %s \" \
+    	is not an array\n", key_name, zone_id);
+    exit(1);
+  }
+}
+
+void error_array_num_zone(int error_code, char* key_name, const char* zone_id) {
+  fprintf(stderr, "is_array_num1-zone");
+  if (error_code == 1) {
+    error_array_zone(error_code, key_name, zone_id);
+  } else if (error_code == 2) {
+    fprintf(stderr,
+    	"\t- Cause of the error : One or more of the values for the key \" %s \" of \
+    	the zone \" %s \" are not numbers\n", key_name, zone_id);
+    exit(1);
+  }
+}
+
 // Initialization
 // --------------
 
@@ -36,9 +60,14 @@ void zone_from_json(struct Zone* zone,
   const json_t* j_id = json_object_get(j, JSON_ZONE_ID);
   ensure_json_is_string(j_id);
   const json_t* j_demands = json_object_get(j, JSON_ZONE_EXPECTED_DEMANDS);
-  ensure_json_is_array(j_demands);
+  
+  int is_array = ensure_json_is_array(j_demands);
+  error_array_zone(is_array, JSON_ZONE_EXPECTED_DEMANDS, json_string_value(j_id));
+  
   ensure_json_array_has_size(j_demands, timeline->num_future_timesteps);
-  ensure_json_is_array_of_numbers(j_demands);
+  int is_array_num = ensure_json_is_array_of_numbers(j_demands);
+  error_array_num_zone(is_array_num, JSON_ZONE_EXPECTED_DEMANDS, json_string_value(j_id));
+    
   const char* id = json_string_value(json_object_get(j, JSON_ZONE_ID));
   mw expected_demands[timeline->num_future_timesteps];
   for (int t = 0; t < timeline->num_future_timesteps; ++t)

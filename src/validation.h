@@ -43,8 +43,9 @@ void ensure_json_is_object(const json_t* j);
  * If not, prints an error message and exits the program.
  *
  * @param j  The JSON value
+ * @return   0 if j is an array, 1 if not
  */
-void ensure_json_is_array(const json_t* j);
+int ensure_json_is_array(const json_t* j);
 
 /**
  * Ensures that the given JSON value is an array of integers
@@ -52,8 +53,10 @@ void ensure_json_is_array(const json_t* j);
  * If not, prints an error message and exits the program.
  *
  * @param j  The JSON value
+ * @return   0 if j is an integer array, 1 if not an array 
+ *           and 2 if is an array but not of integer
  */
-void ensure_json_is_array_of_integers(const json_t* j);
+int ensure_json_is_array_of_integers(const json_t* j);
 
 /**
  * Ensures that the given JSON value is an array of numbers
@@ -61,8 +64,10 @@ void ensure_json_is_array_of_integers(const json_t* j);
  * If not, prints an error message and exits the program.
  *
  * @param j  The JSON value
+ * @return   0 if j is a numbers array, 1 if not an array 
+ *           and 2 if is an array but not of numbers
  */
-void ensure_json_is_array_of_numbers(const json_t* j);
+int ensure_json_is_array_of_numbers(const json_t* j);
 
 // JSON object content
 // -------------------

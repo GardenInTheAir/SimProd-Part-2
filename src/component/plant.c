@@ -5,6 +5,30 @@
 
 #include "validation.h"
 
+// Error messages
+// --------------
+
+void error_array_plant(int error_code, char* key_name, const char* plant_id) {
+  if (error_code == 1) {
+    fprintf(stderr,
+    	"\t- Cause of the error : The value for the key \" %s \" of the plant \" %s \" \
+    	is not an array\n", key_name,  plant_id);
+    exit(1);
+  }
+}
+
+void error_array_num_plant(int error_code, char* key_name, const char* plant_id) {
+  fprintf(stderr, "is_array_num-plant");
+  if (error_code == 1) {
+    error_array_plant(error_code, key_name, plant_id);
+  } else if (error_code == 2) {
+    fprintf(stderr,
+    	"\t- Cause of the error : One or more of the values for the key \" %s \" \
+    	of the plant \" %s \" are not numbers\n", key_name,  plant_id);
+    exit(1);
+  }
+}
+
 // Initialization
 // --------------
 
@@ -51,13 +75,20 @@ void plant_from_json(struct Plant* plant,
   const char* zone_id = json_string_value(j_zone);
   ensure_zone_identifiers_are_the_same(zone_id, zone->id);
   const json_t* j_min_powers = json_object_get(j, JSON_PLANT_MIN_POWERS);
-  ensure_json_is_array(j_min_powers);
+  int is_array = ensure_json_is_array(j_min_powers);
+  error_array_plant(is_array, JSON_PLANT_MIN_POWERS, json_string_value(j_id));
+  
   ensure_json_array_has_size(j_min_powers, timeline->num_future_timesteps);
-  ensure_json_is_array_of_numbers(j_min_powers);
+  int is_array_num = ensure_json_is_array_of_numbers(j_min_powers);
+  error_array_num_plant(is_array, JSON_PLANT_MIN_POWERS, json_string_value(j_id));
+  
   const json_t* j_max_powers = json_object_get(j, JSON_PLANT_MAX_POWERS);
-  ensure_json_is_array(j_max_powers);
+  is_array = ensure_json_is_array(j_max_powers);
+  error_array_plant(is_array, JSON_PLANT_MAX_POWERS, json_string_value(j_id));
+  
   ensure_json_array_has_size(j_max_powers, timeline->num_future_timesteps);
-  ensure_json_is_array_of_numbers(j_max_powers);
+  is_array_num = ensure_json_is_array_of_numbers(j_max_powers);
+  error_array_num_plant(is_array, JSON_PLANT_MAX_POWERS, json_string_value(j_id));
 
   const char* id = json_string_value(j_id);
   mw min_powers[timeline->num_future_timesteps];

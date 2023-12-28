@@ -6,6 +6,24 @@
 
 #include "validation.h"
 
+// Error messages
+// --------------
+
+void error_array_int_timeline(int error_code, char* key_name) {
+  fprintf(stderr, "is_array_int1-timeline");
+  if (error_code == 1) {
+    fprintf(stderr,
+    	"\t- Cause of the error : The value for the key \" %s \" is not an array\n"
+    	, key_name );
+    exit(1);
+  } else if (error_code == 2) {
+    fprintf(stderr,
+    	"\t- Cause of the error : One or more of the values for the key \" %s \" are not integer\n"
+    	, key_name );
+    exit(1);
+  }
+}
+
 // Creation
 // --------
 
@@ -30,7 +48,8 @@ void timeline_from_json(struct Timeline* timeline,
   ensure_json_object_contains_key(j, JSON_TIMELINE_FUTURE_DURATIONS);
   const json_t* j_future_durations =
     json_object_get(j, JSON_TIMELINE_FUTURE_DURATIONS);
-  ensure_json_is_array_of_integers(j_future_durations);
+  int is_array_int = ensure_json_is_array_of_integers(j_future_durations);
+  error_array_int_timeline(is_array_int, JSON_TIMELINE_FUTURE_DURATIONS);
   unsigned int num_future_timesteps = json_array_size(j_future_durations);
   int future_durations[num_future_timesteps];
   for (int t = 0; t < num_future_timesteps; ++t)
