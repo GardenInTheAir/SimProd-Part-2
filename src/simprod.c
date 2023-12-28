@@ -207,14 +207,14 @@ static struct argp_option options[] = {
   {0}
 };
 
-/** 
+/**
  * Parse command-line options using the Argp library
  *
- * @param key		The option key
- * @param arg		The option argument
+ * @param key		The option's key
+ * @param arg		The option's argument
  * @param state	The Argp state containing the current parsing state
- * @return		0 on parsing success or ARGP_ERR_UNKNOWN on unknown option 
- * 			or other error code
+ * @return		0 on parsing success. Otherwise, ARGP_ERR_UNKNOWn on unknown
+ *			option or other error code.
  */
 static error_t parse_opt(int key, char *arg, struct argp_state *state) {
   struct arguments *arguments = state->input;
