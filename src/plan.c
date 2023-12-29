@@ -5,6 +5,12 @@
 // Error messages
 // --------------
 
+/**
+ * Repports error about a productions value that is not an array
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ */
 void error_array_plan(int error_code, const char* key_name) {
   if (error_code == 1) {
       fprintf(stderr,
@@ -12,6 +18,26 @@ void error_array_plan(int error_code, const char* key_name) {
       	, key_name);
       exit(1);
     }
+}
+
+/**
+ * Repports error about a value that is not an object
+ *
+ * @param error_code        The error code
+ * @param value_num         The value number determining the value checked
+ * @param attribute_name    The name of the attribute checked
+ */
+void error_is_object_plan(int error_code, int value_num, char* attribute_name) {
+  if (error_code == 1) {
+    if (value_num == -1) {
+      fprintf(stderr, "\t- Cause of the error : The input file does not contain a\n\
+        \tJSON object\n");
+    } else {
+      fprintf(stderr, "\t- Cause of the error : The value of the attribute \" %s \"\n\
+        \tis not a JSON object\n", attribute_name);
+    }
+    exit(1);
+  }
 }
 
 // Initialization
@@ -27,15 +53,22 @@ void plan_initialize(struct Plan* plan,
 }
 
 void plan_from_json(struct Plan* plan, json_t* j) {
-  ensure_json_is_object(j);
+  int is_object = ensure_json_is_object(j);
+  error_is_object_plan(is_object, -1, "");
+  
   ensure_json_object_contains_key(j, JSON_PLAN_TIMELINE);
   json_t* j_timeline = json_object_get(j, JSON_PLAN_TIMELINE);
+  is_object = ensure_json_is_object(j_timeline);
+  error_is_object_plan(is_object, 0, JSON_PLAN_TIMELINE);
+  
   struct Timeline timeline;
   timeline_from_json(&timeline, j_timeline);
   plan_initialize(plan, &timeline);
   timeline_free(&timeline);
   json_t* j_productions = json_object_get(j, JSON_PLAN_PRODUCTIONS);
-  ensure_json_is_object(j_productions);
+  is_object = ensure_json_is_object(j_productions);
+  error_is_object_plan(is_object, 0, JSON_PLAN_PRODUCTIONS);
+  
   const char* plant_id;
   json_t* j_plant_productions;
   json_object_foreach(j_productions, plant_id, j_plant_productions) {

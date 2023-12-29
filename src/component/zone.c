@@ -10,23 +10,70 @@
 // Error messages
 // --------------
 
+/**
+ * Repports error about a zone value that is not an array
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param plant_id      The id of the zone checked
+ */
 void error_array_zone(int error_code, char* key_name, const char* zone_id) {
   if (error_code == 1) {
     fprintf(stderr,
-    	"\t- Cause of the error : The value for the key \" %s \" of the zone \" %s \" \
-    	is not an array\n", key_name, zone_id);
+      "\t- Cause of the error : The value for the key \" %s \" of the zone \" %s \"\n\
+      \tis not an array\n", key_name, zone_id);
     exit(1);
   }
 }
 
+/**
+ * Repports error about a zone value that is not an array of numbers
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param plant_id      The id of the zone checked
+ */
 void error_array_num_zone(int error_code, char* key_name, const char* zone_id) {
-  fprintf(stderr, "is_array_num1-zone");
   if (error_code == 1) {
     error_array_zone(error_code, key_name, zone_id);
   } else if (error_code == 2) {
     fprintf(stderr,
-    	"\t- Cause of the error : One or more of the values for the key \" %s \" of \
-    	the zone \" %s \" are not numbers\n", key_name, zone_id);
+      "\t- Cause of the error : One or more of the values for the key \" %s \" of\n\
+      \tthe zone \" %s \" are not numbers\n", key_name, zone_id);
+    exit(1);
+  }
+}
+
+/**
+ * Repports error about a zone if it has the same size as the one given
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param plant_id      The id of the zone checked
+ * @param size          The size to be compared to
+ */
+void   error_array_has_size_zone(int error_code, char* key_name, const char* zone_id, int size) {
+  if (error_code == 1) {
+    error_array_zone(error_code, key_name, zone_id);
+  } else if (error_code == 2) {
+    fprintf(stderr,
+      "\t- Cause of the error : The value of the key \" %s \" of the zone \" %s \" does\n\
+      \tnot have the same size %d as the key \" Timeline \"\n", key_name, zone_id, size);
+    exit(1);
+  }
+}
+
+/**
+ * Repports error about a zone value not being a string
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ */
+void error_is_string_zone(int error_code, char* key_name) {
+  if (error_code == 1) {
+    fprintf(stderr,
+      "\t- Cause of the error : One of the values of the key \" %s \" of the attribute \" zones \"\n\
+      \tis not a string\n", key_name);
     exit(1);
   }
 }
@@ -53,18 +100,25 @@ void zone_copy(struct Zone* dest, const struct Zone* src) {
 void zone_from_json(struct Zone* zone,
                     const struct Timeline* timeline,
                     json_t* j) {
-  ensure_json_is_object(j);
   ensure_json_object_has_size(j, 2);
+  
+  
   ensure_json_object_contains_key(j, JSON_ZONE_ID);
   ensure_json_object_contains_key(j, JSON_ZONE_EXPECTED_DEMANDS);
   const json_t* j_id = json_object_get(j, JSON_ZONE_ID);
-  ensure_json_is_string(j_id);
+  int is_string = ensure_json_is_string(j_id);
+  error_is_string_zone(is_string, JSON_ZONE_ID);
+  
   const json_t* j_demands = json_object_get(j, JSON_ZONE_EXPECTED_DEMANDS);
   
   int is_array = ensure_json_is_array(j_demands);
   error_array_zone(is_array, JSON_ZONE_EXPECTED_DEMANDS, json_string_value(j_id));
   
-  ensure_json_array_has_size(j_demands, timeline->num_future_timesteps);
+  int array_has_size = ensure_json_array_has_size(j_demands, timeline->num_future_timesteps);
+  error_array_has_size_zone(array_has_size, JSON_ZONE_EXPECTED_DEMANDS, 
+  	json_string_value(j_id), timeline->num_future_timesteps);
+  
+  
   int is_array_num = ensure_json_is_array_of_numbers(j_demands);
   error_array_num_zone(is_array_num, JSON_ZONE_EXPECTED_DEMANDS, json_string_value(j_id));
     

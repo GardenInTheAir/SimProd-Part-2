@@ -10,13 +10,66 @@
 // Error messages
 // --------------
 
+/**
+ * Repports error about a value to be added to a scenario that is not an array
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param json_value    The JSON value to be added
+ */
 void error_array_scenario(int error_code, char* key_name, const char* json_value) {
   if (error_code == 1) {
       fprintf(stderr,
-    	"\t- Cause of the error : The %s value \" %s \" to be added is not an array\n"
-      	, key_name, json_value);
+        "\t- Cause of the error : The %s value \" %s \" to be added is not an array\n"
+        , key_name, json_value);
       exit(1);
     }
+}
+
+/**
+ * Repports error about a segmentation fault
+ *
+ * @param value_num         The value number determining the value checked
+ * @param tested_str        The string to be tested
+ * @param key_name          The name of the key where the segmentation fault is raised
+ * @param attribute_name    The attribute name where the kwy is
+ */
+void error_segmentation_scenario(int value_num, const char* tested_str, char* key_name, char* attribute_name) {
+  if (tested_str == NULL) {
+    fprintf(stderr, "Segmentation error :\n");
+    if (value_num == 0) {
+      fprintf(stderr,
+        "\t- Cause of the error : One of the values of the key \" %s \" of the attribute\n\
+        \t\" %s \" is not a string\n", key_name, attribute_name);
+    } else {
+      fprintf(stderr,
+        "\t- Cause of the error : The value of the key \" %s \" of the zone number %d under\n\
+        \tthe attribute \" %s \" is not a string\n", key_name, value_num, attribute_name);
+    }
+    exit(1);
+  }
+}
+
+/**
+ * Repports error about a value that is not an object
+ *
+ * @param error_code        The error code
+ * @param value_num         The value number determining the value checked
+ * @param attribute_name    The name of the attribute checked
+ */
+void error_is_object_scenario(int error_code, int value_num, char* attribute_name) {
+  if (error_code == 1) {
+    if (value_num == -1) {
+      fprintf(stderr, "\t- Cause of the error : The input file does not contain a JSON object\n");
+    } else if (value_num == 0) {
+      fprintf(stderr, "\t- Cause of the error : The value of the attribute \" %s \" is not a JSON object\n",
+        attribute_name);
+    } else {
+      fprintf(stderr, "\t- Cause of the error : The value number %d of the attribute \" %s \"\n\
+        \tis not a JSON object\n", value_num, attribute_name);
+    }
+    exit(1);
+  }
 }
 
 // Helpers
@@ -36,14 +89,22 @@ void scenario_add_links_from_json(struct Scenario* scenario,
   int num_links = json_array_size(j_links);
   for (int l = 0; l < num_links; ++l) {
     json_t* j_link = json_array_get(j_links, l);
+    int is_object = ensure_json_is_object(j_link);
+    error_is_object_scenario(is_object, l+1, "links");
+    
     const char* source_z_id = json_string_value(
       json_object_get(j_link, JSON_LINK_SOURCE));
+    error_segmentation_scenario(0, source_z_id, JSON_LINK_SOURCE, "links");
+    
     const char* target_z_id = json_string_value(
       json_object_get(j_link, JSON_LINK_TARGET));
+    error_segmentation_scenario(0, target_z_id, JSON_LINK_TARGET, "links");
+
     const struct Zone* source_zone = scenario_zone_by_id(scenario, source_z_id);
     const struct Zone* target_zone = scenario_zone_by_id(scenario, target_z_id);
     struct Link link;
     link_from_json(&link, source_zone, target_zone, j_link);
+
     scenario_add_link(scenario, &link);
     link_free(&link);
   }
@@ -63,8 +124,13 @@ void scenario_add_plants_from_json(struct Scenario* scenario,
   int num_plants = json_array_size(j_plants);
   for (int p = 0; p < num_plants; ++p) {
     json_t* j_plant = json_array_get(j_plants, p);
+    int is_object = ensure_json_is_object(j_plant);
+    error_is_object_scenario(is_object, p+1, "plants");
+    
     const char* z_id = json_string_value(json_object_get(j_plant,
                                                          JSON_PLANT_ZONE));
+    error_segmentation_scenario(0, z_id, JSON_PLANT_ZONE, "plants");
+    
     const struct Zone* zone = scenario_zone_by_id(scenario, z_id);
     struct Plant plant;
     plant_from_json(&plant, &scenario->timeline, zone, j_plant);
@@ -87,6 +153,9 @@ void scenario_add_zones_from_json(struct Scenario* scenario,
   int num_zones = json_array_size(j_zones);
   for (int z = 0; z < num_zones; ++z) {
     json_t* j_zone = json_array_get(j_zones, z);
+    int is_object = ensure_json_is_object(j_zone);
+    error_is_object_scenario(is_object, z+1, "zones");
+    
     struct Zone zone;
     zone_from_json(&zone, &scenario->timeline, j_zone);
     scenario_add_zone(scenario, &zone);
@@ -106,9 +175,14 @@ void scenario_initialize(struct Scenario* scenario,
 }
 
 void scenario_from_json(struct Scenario* scenario, json_t* j) {
-  ensure_json_is_object(j);
+  int is_object = ensure_json_is_object(j);
+  error_is_object_scenario(is_object, -1, "");
+  
   ensure_json_object_contains_key(j, JSON_SCENARIO_TIMELINE);
   json_t* j_timeline = json_object_get(j, JSON_SCENARIO_TIMELINE);
+  is_object = ensure_json_is_object(j_timeline);
+  error_is_object_scenario(is_object, 0, "timeline");
+  
   struct Timeline timeline;
   timeline_from_json(&timeline, j_timeline);
   scenario_initialize(scenario, &timeline);
@@ -160,9 +234,12 @@ void scenario_add_zone(struct Scenario* scenario,
 
 const struct Zone* scenario_zone_by_id(const struct Scenario* scenario,
                                        const char* id) {
-  for (int z = 0; z < scenario->num_zones; ++z)
-    if (strcmp(scenario->zones[z].id, id) == 0)
+  for (int z = 0; z < scenario->num_zones; ++z) {
+    error_segmentation_scenario(z+1, scenario->zones[z].id, "id", "zones");
+    if (strcmp(scenario->zones[z].id, id) == 0) {
       return scenario->zones + z;
+    }
+  }
   return NULL;
 }
 

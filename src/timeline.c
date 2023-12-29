@@ -9,8 +9,13 @@
 // Error messages
 // --------------
 
+/**
+ * Repports error about a timeline value that is not an array of integers
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ */
 void error_array_int_timeline(int error_code, char* key_name) {
-  fprintf(stderr, "is_array_int1-timeline");
   if (error_code == 1) {
     fprintf(stderr,
     	"\t- Cause of the error : The value for the key \" %s \" is not an array\n"
@@ -43,8 +48,9 @@ void timeline_copy(struct Timeline* dest, const struct Timeline* src) {
 
 void timeline_from_json(struct Timeline* timeline,
                         json_t* j) {
-  ensure_json_is_object(j);
   ensure_json_object_has_size(j, 1);
+  
+  
   ensure_json_object_contains_key(j, JSON_TIMELINE_FUTURE_DURATIONS);
   const json_t* j_future_durations =
     json_object_get(j, JSON_TIMELINE_FUTURE_DURATIONS);

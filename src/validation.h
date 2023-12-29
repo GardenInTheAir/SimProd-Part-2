@@ -25,8 +25,9 @@ void ensure_zone_identifiers_are_the_same(const char* id1, const char* id2);
  * If not, prints an error message and exits the program.
  *
  * @param j  The JSON value
+ * @return   0 if j is a string, 1 if not
  */
-void ensure_json_is_string(const json_t* j);
+int ensure_json_is_string(const json_t* j);
 
 /**
  * Ensures that the given JSON value is an object
@@ -34,8 +35,9 @@ void ensure_json_is_string(const json_t* j);
  * If not, prints an error message and exits the program.
  *
  * @param j  The JSON value
+ * @return   0 if j is a JSON object, 1 if not
  */
-void ensure_json_is_object(const json_t* j);
+int ensure_json_is_object(const json_t* j);
 
 /**
  * Ensures that the given JSON value is an array
@@ -79,8 +81,10 @@ int ensure_json_is_array_of_numbers(const json_t* j);
  *
  * @param j     The JSON object
  * @param size  The expected size
+ * @return      0 if j is the same size, 1 if j is not an object
+ *              and 2 if j is an object but not the same size
  */
-void ensure_json_object_has_size(const json_t* j, int size);
+int ensure_json_object_has_size(const json_t* j, int size);
 
 /**
  * Ensures that the given JSON object has the given key
@@ -102,5 +106,7 @@ void ensure_json_object_contains_key(const json_t* j, const char* key);
  *
  * @param j     The JSON object
  * @param size  The expected size
+ * @return      0 if j has the same size, 1 if j is not an array
+ *              and 2 if j is an array but not the same size
  */
-void ensure_json_array_has_size(const json_t* j, int size);
+int ensure_json_array_has_size(const json_t* j, int size);

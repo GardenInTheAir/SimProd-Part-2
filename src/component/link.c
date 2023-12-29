@@ -7,6 +7,24 @@
 #include "validation.h"
 #include "zone.h"
 
+// Error messages
+// --------------
+
+/**
+ * Repports error about a link value not being a string
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ */
+void error_is_string_link(int error_code, char* key_name) {
+  if (error_code == 1) {
+    fprintf(stderr,
+      "\t- Cause of the error : One of the values of the key \" %s \" of the attribute \" links \"\n\
+      \tis not a string\n", key_name);
+    exit(1);
+  }
+}
+
 // Creation
 // --------
 
@@ -27,17 +45,26 @@ void link_from_json(struct Link* link,
                      const struct Zone* source,
                      const struct Zone* target,
                     json_t* j) {
-  ensure_json_is_object(j);
   ensure_json_object_has_size(j, 3);
+  
+  
   ensure_json_object_contains_key(j, JSON_LINK_ID);
   ensure_json_object_contains_key(j, JSON_LINK_SOURCE);
   ensure_json_object_contains_key(j, JSON_LINK_TARGET);
   const json_t* j_id = json_object_get(j, JSON_LINK_ID);
-  ensure_json_is_string(j_id);
+  int is_string = ensure_json_is_string(j_id);
+  error_is_string_link(is_string, JSON_LINK_ID);
+  
   const json_t* j_source = json_object_get(j, JSON_LINK_SOURCE);
-  ensure_json_is_string(j_source);
+  is_string = ensure_json_is_string(j_source);
+  error_is_string_link(is_string, JSON_LINK_SOURCE);
+  
+  
   const json_t* j_target = json_object_get(j, JSON_LINK_TARGET);
-  ensure_json_is_string(j_target);
+  is_string = ensure_json_is_string(j_target);
+  error_is_string_link(is_string, JSON_LINK_TARGET);
+  
+  
   const char* source_id = json_string_value(j_source);
   ensure_zone_identifiers_are_the_same(source_id, source->id);
   const char* target_id = json_string_value(j_target);

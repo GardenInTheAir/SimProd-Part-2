@@ -8,23 +8,70 @@
 // Error messages
 // --------------
 
+/**
+ * Repports error about a plant value that is not an array
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param plant_id      The id of the plant checked
+ */
 void error_array_plant(int error_code, char* key_name, const char* plant_id) {
   if (error_code == 1) {
     fprintf(stderr,
-    	"\t- Cause of the error : The value for the key \" %s \" of the plant \" %s \" \
-    	is not an array\n", key_name,  plant_id);
+      "\t- Cause of the error : The value for the key \" %s \" of the plant \" %s \"\n\
+      \tis not an array\n", key_name,  plant_id);
     exit(1);
   }
 }
 
+/**
+ * Repports error about a plant value that is not an array of numbers
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param plant_id      The id of the plant checked
+ */
 void error_array_num_plant(int error_code, char* key_name, const char* plant_id) {
-  fprintf(stderr, "is_array_num-plant");
   if (error_code == 1) {
     error_array_plant(error_code, key_name, plant_id);
   } else if (error_code == 2) {
     fprintf(stderr,
-    	"\t- Cause of the error : One or more of the values for the key \" %s \" \
-    	of the plant \" %s \" are not numbers\n", key_name,  plant_id);
+      "\t- Cause of the error : One or more of the values for the key \" %s \"\n\
+      \tof the plant \" %s \" are not numbers\n", key_name,  plant_id);
+    exit(1);
+  }
+}
+
+/**
+ * Repports error about a plant if it has the same size as the one given
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ * @param plant_id      The id of the plant checked
+ * @param size          The size to be compared to
+ */
+void   error_array_has_size_plant(int error_code, char* key_name, const char* plant_id, int size) {
+  if (error_code == 1) {
+    error_array_plant(error_code, key_name, plant_id);
+  } else if (error_code == 2) {
+    fprintf(stderr,
+      "\t- Cause of the error : The value of the key \" %s \" of the plant \" %s \" does\n\
+     \tnot have the same size %d as the key \" Timeline \"\n", key_name, plant_id, size);
+    exit(1);
+  }
+}
+
+/**
+ * Repports error about a plant value not being a string
+ *
+ * @param error_code    The error code
+ * @param key_name      The name of the key checked
+ */
+void error_is_string_plant(int error_code, char* key_name) {
+  if (error_code == 1) {
+    fprintf(stderr,
+      "\t- Cause of the error : One of the values of the key \" %s \" of the attribute \" plants \"\n\
+      \tis not a string\n", key_name);
     exit(1);
   }
 }
@@ -62,23 +109,31 @@ void plant_from_json(struct Plant* plant,
                      const struct Timeline* timeline,
                      const struct Zone* zone,
                      json_t* j) {
-  ensure_json_is_object(j);
   ensure_json_object_has_size(j, 4);
+  
+  
   ensure_json_object_contains_key(j, JSON_PLANT_ID);
   ensure_json_object_contains_key(j, JSON_PLANT_ZONE);
   ensure_json_object_contains_key(j, JSON_PLANT_MIN_POWERS);
   ensure_json_object_contains_key(j, JSON_PLANT_MAX_POWERS);
   const json_t* j_id = json_object_get(j, JSON_PLANT_ID);
-  ensure_json_is_string(j_id);
+  int is_string = ensure_json_is_string(j_id);
+  error_is_string_plant(is_string, JSON_PLANT_ID);
+  
   const json_t* j_zone = json_object_get(j, JSON_PLANT_ZONE);
-  ensure_json_is_string(j_zone);
+  is_string = ensure_json_is_string(j_zone);
+  error_is_string_plant(is_string, JSON_PLANT_ZONE);
+  
+  
   const char* zone_id = json_string_value(j_zone);
   ensure_zone_identifiers_are_the_same(zone_id, zone->id);
   const json_t* j_min_powers = json_object_get(j, JSON_PLANT_MIN_POWERS);
   int is_array = ensure_json_is_array(j_min_powers);
   error_array_plant(is_array, JSON_PLANT_MIN_POWERS, json_string_value(j_id));
   
-  ensure_json_array_has_size(j_min_powers, timeline->num_future_timesteps);
+  int array_has_size = ensure_json_array_has_size(j_min_powers, timeline->num_future_timesteps);
+  error_array_has_size_plant(array_has_size, JSON_PLANT_MIN_POWERS, json_string_value(j_id), timeline->num_future_timesteps);
+  
   int is_array_num = ensure_json_is_array_of_numbers(j_min_powers);
   error_array_num_plant(is_array, JSON_PLANT_MIN_POWERS, json_string_value(j_id));
   
@@ -86,7 +141,10 @@ void plant_from_json(struct Plant* plant,
   is_array = ensure_json_is_array(j_max_powers);
   error_array_plant(is_array, JSON_PLANT_MAX_POWERS, json_string_value(j_id));
   
-  ensure_json_array_has_size(j_max_powers, timeline->num_future_timesteps);
+  array_has_size = ensure_json_array_has_size(j_max_powers, timeline->num_future_timesteps);
+  error_array_has_size_plant(array_has_size, JSON_PLANT_MAX_POWERS, json_string_value(j_id), timeline->num_future_timesteps);
+  
+  
   is_array_num = ensure_json_is_array_of_numbers(j_max_powers);
   error_array_num_plant(is_array, JSON_PLANT_MAX_POWERS, json_string_value(j_id));
 
