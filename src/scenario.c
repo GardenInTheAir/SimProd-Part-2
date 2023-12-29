@@ -40,11 +40,11 @@ void error_segmentation_scenario(int value_num, const char* tested_str, char* ke
     if (value_num == 0) {
       fprintf(stderr,
         "\t- Cause of the error : One of the values of the key \" %s \" of the attribute\n\
-        \t\" %s \" is not a string\n", key_name, attribute_name);
+        \t\" %s \" are not accessible\n", key_name, attribute_name);
     } else {
       fprintf(stderr,
         "\t- Cause of the error : The value of the key \" %s \" of the zone number %d under\n\
-        \tthe attribute \" %s \" is not a string\n", key_name, value_num, attribute_name);
+        \tthe attribute \" %s \" is not accessible\n", key_name, value_num, attribute_name);
     }
     exit(1);
   }
