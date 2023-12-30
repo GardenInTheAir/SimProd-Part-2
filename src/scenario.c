@@ -166,7 +166,10 @@ void scenario_add_links_from_json(struct Scenario* scenario,
     error_segmentation_scenario(0, target_z_id, JSON_LINK_TARGET, "links");
 
     const struct Zone* source_zone = scenario_zone_by_id(scenario, source_z_id);
+    if (source_zone == NULL) error_segmentation_scenario(0, NULL, "source", "zones");
     const struct Zone* target_zone = scenario_zone_by_id(scenario, target_z_id);
+    if (target_zone == NULL) error_segmentation_scenario(0, NULL, "target", "zones");
+    
     struct Link link;
     char* object_error = link_from_json(&link, source_zone, target_zone, j_link);
     error_object_has_size_scenario(object_error, l+1, "links");
@@ -199,6 +202,8 @@ void scenario_add_plants_from_json(struct Scenario* scenario,
     error_segmentation_scenario(0, z_id, JSON_PLANT_ZONE, "plants");
     
     const struct Zone* zone = scenario_zone_by_id(scenario, z_id);
+    if (zone == NULL) error_segmentation_scenario(0, NULL, JSON_PLANT_ZONE, "plants");
+    
     struct Plant plant;
     char* object_error = plant_from_json(&plant, &scenario->timeline, zone, j_plant);
     error_object_has_size_scenario(object_error, p+1, "plants");
@@ -268,23 +273,14 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   timeline_free(&timeline);
   
   const json_t* j_zones = json_object_get(j, JSON_SCENARIO_ZONES);
-  object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_ZONES);
-  object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
-  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
   if (j_zones != NULL)
     scenario_add_zones_from_json(scenario, j_zones);
     
   const json_t* j_links = json_object_get(j, JSON_SCENARIO_LINKS);
-  object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_LINKS);
-  object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
-  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
   if (j_links != NULL)
     scenario_add_links_from_json(scenario, j_links);
     
   const json_t* j_plants = json_object_get(j, JSON_SCENARIO_PLANTS);
-  object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_PLANTS);
-  object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
-  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
   if (j_plants != NULL)
     scenario_add_plants_from_json(scenario, j_plants);
 }
