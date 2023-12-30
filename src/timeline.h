@@ -47,8 +47,9 @@ void timeline_copy(struct Timeline* dest, const struct Timeline* src);
  *
  * @param timeline  The timeline to initialize
  * @param j         The JSON value
+ * @return          A string indicating if there is an error related to JSON object
  */
-void timeline_from_json(struct Timeline* timeline,
+char* timeline_from_json(struct Timeline* timeline,
                         json_t* j);
 
 // Destruction

@@ -58,8 +58,9 @@ void link_copy(struct Link* dest, const struct Link* src);
  * @param source  The source zone of the link
  * @param target  The source zone of the link
  * @param j       The JSON value
+ * @return        A string indicating if there is an error related to JSON object
  */
-void link_from_json(struct Link* link,
+char* link_from_json(struct Link* link,
                     const struct Zone* source,
                     const struct Zone* target,
                     json_t* j);

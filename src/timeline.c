@@ -46,10 +46,17 @@ void timeline_copy(struct Timeline* dest, const struct Timeline* src) {
   timeline_initialize(dest, src->num_future_timesteps, src->future_durations);
 }
 
-void timeline_from_json(struct Timeline* timeline,
+char* timeline_from_json(struct Timeline* timeline,
                         json_t* j) {
-  ensure_json_object_has_size(j, 1);
+  int is_object = ensure_json_is_object(j);
+  if (is_object == 1) return "not object";
   
+  int object_has_size = ensure_json_object_has_size(j, 1);
+  if (object_has_size == 1) {
+    return "not object";
+  } else if (object_has_size == 2) {
+    return "object not size";
+  }
   
   ensure_json_object_contains_key(j, JSON_TIMELINE_FUTURE_DURATIONS);
   const json_t* j_future_durations =
@@ -62,6 +69,8 @@ void timeline_from_json(struct Timeline* timeline,
     future_durations[t] =
       json_integer_value(json_array_get(j_future_durations, t));
   timeline_initialize(timeline, num_future_timesteps, future_durations);
+  
+  return "";
 }
 
 // Destruction

@@ -1,5 +1,7 @@
 #include "plan.h"
 
+#include <string.h>
+
 #include "validation.h"
 
 // Error messages
@@ -40,6 +42,23 @@ void error_is_object_plan(int error_code, int value_num, char* attribute_name) {
   }
 }
 
+/**
+ * Repports error about a value that is not an object or an object that does not has the required size
+ *
+ * @param error_code        The error code keyword
+ * @param value_num         The value number determining the value checked if it is not an object
+ * @param attribute_name    The name of the attribute checked
+ */
+void error_object_has_size_plan(char* error_code, int value_num, char* attribute_name){
+  if (strcmp(error_code, "not object") == 0) {
+      error_is_object_plan(1, value_num, attribute_name);
+    } else if (strcmp(error_code, "object not size") == 0) {
+      fprintf(stderr, "\t- Cause of the error : The object of the attribute \" %s \" does not\n\
+        \thave the required size\n", attribute_name);
+      exit(1);
+    }
+}
+
 // Initialization
 // --------------
 
@@ -62,7 +81,9 @@ void plan_from_json(struct Plan* plan, json_t* j) {
   error_is_object_plan(is_object, 0, JSON_PLAN_TIMELINE);
   
   struct Timeline timeline;
-  timeline_from_json(&timeline, j_timeline);
+  char* object_error = timeline_from_json(&timeline, j_timeline);
+  error_object_has_size_plan(object_error, 0, "timeline");
+  
   plan_initialize(plan, &timeline);
   timeline_free(&timeline);
   json_t* j_productions = json_object_get(j, JSON_PLAN_PRODUCTIONS);

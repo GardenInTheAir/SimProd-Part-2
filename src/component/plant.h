@@ -65,8 +65,9 @@ void plant_copy(struct Plant* dest, const struct Plant* src);
  * @param timeline  The reference timeline of the plant
  * @param zone      The zone containing the plant
  * @param j         The JSON value
+ * @return          A string indicating if there is an error related to JSON object
  */
-void plant_from_json(struct Plant* plant,
+char* plant_from_json(struct Plant* plant,
                      const struct Timeline* timeline,
                      const struct Zone* zone,
                      json_t* j);

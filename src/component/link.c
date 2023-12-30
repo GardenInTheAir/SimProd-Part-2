@@ -41,12 +41,21 @@ void link_copy(struct Link* dest, const struct Link* src) {
   link_initialize(dest, src->id, src->source, src->target);
 }
 
-void link_from_json(struct Link* link,
+char* link_from_json(struct Link* link,
                      const struct Zone* source,
                      const struct Zone* target,
                     json_t* j) {
-  ensure_json_object_has_size(j, 3);
+  int is_object = ensure_json_is_object(j);
+  if (is_object == 1) {
+    return "not object";
+  }
   
+  int object_has_size = ensure_json_object_has_size(j, 3);
+  if (object_has_size == 1) {
+    return "not object";
+  } else if (object_has_size == 2) {
+    return "object not size";
+  }
   
   ensure_json_object_contains_key(j, JSON_LINK_ID);
   ensure_json_object_contains_key(j, JSON_LINK_SOURCE);
@@ -72,6 +81,8 @@ void link_from_json(struct Link* link,
 
   const char* id = json_string_value(j_id);
   link_initialize(link, id, source, target);
+  
+  return "";
 }
 
 // Destruction

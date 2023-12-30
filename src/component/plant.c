@@ -105,12 +105,19 @@ void plant_copy(struct Plant* dest, const struct Plant* src) {
                    src->max_powers);
 }
 
-void plant_from_json(struct Plant* plant,
+char* plant_from_json(struct Plant* plant,
                      const struct Timeline* timeline,
                      const struct Zone* zone,
                      json_t* j) {
-  ensure_json_object_has_size(j, 4);
+  int is_object = ensure_json_is_object(j);
+  if (is_object == 1) return "not object";
   
+  int object_has_size = ensure_json_object_has_size(j, 4);
+  if (object_has_size == 1) {
+    return "not object";
+  } else if (object_has_size == 2) {
+    return "object not size";
+  }
   
   ensure_json_object_contains_key(j, JSON_PLANT_ID);
   ensure_json_object_contains_key(j, JSON_PLANT_ZONE);
@@ -156,6 +163,8 @@ void plant_from_json(struct Plant* plant,
     max_powers[t] = json_number_value(json_array_get(j_max_powers, t));
   }
   plant_initialize(plant, id, timeline, zone, min_powers, max_powers);
+  
+  return "";
 }
 
 // Destruction

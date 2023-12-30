@@ -97,11 +97,18 @@ void zone_copy(struct Zone* dest, const struct Zone* src) {
   zone_initialize(dest, src->id, src->timeline, src->expected_demands);
 }
 
-void zone_from_json(struct Zone* zone,
+char* zone_from_json(struct Zone* zone,
                     const struct Timeline* timeline,
                     json_t* j) {
-  ensure_json_object_has_size(j, 2);
+  int is_object = ensure_json_is_object(j);
+  if (is_object == 1) return "not object";
   
+  int object_has_size = ensure_json_object_has_size(j, 2);
+  if (object_has_size == 1) {
+    return "not object";
+  } else if (object_has_size == 2) {
+    return "object not size";
+  }
   
   ensure_json_object_contains_key(j, JSON_ZONE_ID);
   ensure_json_object_contains_key(j, JSON_ZONE_EXPECTED_DEMANDS);
@@ -127,6 +134,8 @@ void zone_from_json(struct Zone* zone,
   for (int t = 0; t < timeline->num_future_timesteps; ++t)
     expected_demands[t] = json_number_value(json_array_get(j_demands, t));
   zone_initialize(zone, id, timeline, expected_demands);
+  
+  return "";
 }
 
 // Destruction

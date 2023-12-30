@@ -72,6 +72,32 @@ void error_is_object_scenario(int error_code, int value_num, char* attribute_nam
   }
 }
 
+/**
+ * Repports error about a value that is not an object or an object that does not has the required size
+ *
+ * @param error_code        The error code keyword
+ * @param value_num         The value number determining the value checked if it is not an object
+ * @param attribute_name    The name of the attribute checked
+ */
+void error_object_has_size_scenario(char* error_code, int value_num, char* attribute_name){
+    if (strcmp(error_code, "not object") == 0) {
+      if (value_num == 0) {
+        error_is_object_scenario(1, 0, attribute_name);
+      } else {
+        error_is_object_scenario(1, value_num, attribute_name);
+      }
+    } else if (strcmp(error_code, "object not size") == 0) {
+      if (value_num == 0) {
+        fprintf(stderr, "\t- Cause of the error : The object of the attribute \" %s \" does not have the required size\n",
+         attribute_name);
+      } else {
+        fprintf(stderr, "\t- Cause of the error : The object number %d of the attribute \" %s \" does not have\n\
+          \tthe required size\n", value_num, attribute_name);
+      }
+      exit(1);
+    }
+}
+
 // Helpers
 // -------
 
@@ -103,7 +129,8 @@ void scenario_add_links_from_json(struct Scenario* scenario,
     const struct Zone* source_zone = scenario_zone_by_id(scenario, source_z_id);
     const struct Zone* target_zone = scenario_zone_by_id(scenario, target_z_id);
     struct Link link;
-    link_from_json(&link, source_zone, target_zone, j_link);
+    char* object_error = link_from_json(&link, source_zone, target_zone, j_link);
+    error_object_has_size_scenario(object_error, l+1, "links");
 
     scenario_add_link(scenario, &link);
     link_free(&link);
@@ -133,7 +160,9 @@ void scenario_add_plants_from_json(struct Scenario* scenario,
     
     const struct Zone* zone = scenario_zone_by_id(scenario, z_id);
     struct Plant plant;
-    plant_from_json(&plant, &scenario->timeline, zone, j_plant);
+    char* object_error = plant_from_json(&plant, &scenario->timeline, zone, j_plant);
+    error_object_has_size_scenario(object_error, p+1, "plants");
+
     scenario_add_plant(scenario, &plant);
     plant_free(&plant);
   }
@@ -157,7 +186,9 @@ void scenario_add_zones_from_json(struct Scenario* scenario,
     error_is_object_scenario(is_object, z+1, "zones");
     
     struct Zone zone;
-    zone_from_json(&zone, &scenario->timeline, j_zone);
+    char* object_error = zone_from_json(&zone, &scenario->timeline, j_zone);
+    error_object_has_size_scenario(object_error, z+1, "zones");
+    
     scenario_add_zone(scenario, &zone);
     zone_free(&zone);
   }
@@ -184,7 +215,9 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   error_is_object_scenario(is_object, 0, "timeline");
   
   struct Timeline timeline;
-  timeline_from_json(&timeline, j_timeline);
+  char* object_error = timeline_from_json(&timeline, j_timeline);
+  error_object_has_size_scenario(object_error, 0, "timeline");
+  
   scenario_initialize(scenario, &timeline);
   timeline_free(&timeline);
   const json_t* j_zones = json_object_get(j, JSON_SCENARIO_ZONES);

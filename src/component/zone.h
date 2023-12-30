@@ -56,8 +56,9 @@ void zone_copy(struct Zone* dest, const struct Zone* src);
  * @param zone      The zone to initialize
  * @param timeline  The reference timeline of the zone
  * @param j         The JSON value
+ * @return          A string indicating if there is an error related to JSON object
  */
-void zone_from_json(struct Zone* zone,
+char* zone_from_json(struct Zone* zone,
                     const struct Timeline* timeline,
                     json_t* j);
 
