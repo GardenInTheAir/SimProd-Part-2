@@ -119,10 +119,13 @@ char* plant_from_json(struct Plant* plant,
     return "object not size";
   }
   
-  ensure_json_object_contains_key(j, JSON_PLANT_ID);
-  ensure_json_object_contains_key(j, JSON_PLANT_ZONE);
-  ensure_json_object_contains_key(j, JSON_PLANT_MIN_POWERS);
-  ensure_json_object_contains_key(j, JSON_PLANT_MAX_POWERS);
+  int contains_key = 0;
+  contains_key += ensure_json_object_contains_key(j, JSON_PLANT_ID);
+  contains_key += ensure_json_object_contains_key(j, JSON_PLANT_ZONE);
+  contains_key += ensure_json_object_contains_key(j, JSON_PLANT_MIN_POWERS);
+  contains_key += ensure_json_object_contains_key(j, JSON_PLANT_MAX_POWERS);
+  if (contains_key != 0) return "object missing keys";
+  
   const json_t* j_id = json_object_get(j, JSON_PLANT_ID);
   int is_string = ensure_json_is_string(j_id);
   error_is_string_plant(is_string, JSON_PLANT_ID);

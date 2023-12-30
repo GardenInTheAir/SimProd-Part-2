@@ -98,8 +98,47 @@ void error_object_has_size_scenario(char* error_code, int value_num, char* attri
     }
 }
 
+/**
+ * Repports error about a value that is not an object or an object that is missing a key
+ *
+ * @param error_code        The error code keyword
+ * @param value_num         The value number determining the value checked if it is not an object
+ * @param attribute_name    The name of the attribute checked
+ * @param attribute_keys    The keys of the attribute that one of them is missing
+ */
+void error_object_contains_key_scenario(char* error_code, int value_num, char* attribute_name, char* attribute_keys){
+  if (strcmp(error_code, "not object") == 0) {
+      error_is_object_scenario(1, value_num, attribute_name);
+    } else if (strcmp(error_code, "object missing keys") == 0) {
+      if (value_num == -1) {
+        fprintf(stderr, "\t- Cause of the error : The input file is missing one of the keys\n\
+          \t[ %s ] as mentioned in the error message above\n", attribute_keys);
+      } else if (value_num == 0) {
+        fprintf(stderr, "\t- Cause of the error : The object of the attribute \" %s \" is missing one of the keys\n\
+          \t[ %s ] as mentioned in the error message above\n", attribute_name, attribute_keys);
+      } else {
+        fprintf(stderr, "\t- Cause of the error : The object number %d of the attribute \" %s \" is missing one of the keys\n\
+          \t[ %s ] as mentioned in the error message above\n", value_num, attribute_name, attribute_keys);
+      }
+      exit(1);
+    }
+}
+
 // Helpers
 // -------
+
+/**
+ * Converts an integer error code of the function ensure_json_object_contains_key
+ * into its corresponding string error code
+ *
+ * @param object_error    The integer error code
+ * @return                The string error code
+ */
+char* get_object_error_code_contains_key_scenario(int object_error){
+  if (object_error == 0) return "";
+  if (object_error == 1) return "not object";
+  if (object_error == 2) return "object missing keys";
+};
 
 /**
  * Adds links from a JSON value to a scenario
@@ -131,6 +170,7 @@ void scenario_add_links_from_json(struct Scenario* scenario,
     struct Link link;
     char* object_error = link_from_json(&link, source_zone, target_zone, j_link);
     error_object_has_size_scenario(object_error, l+1, "links");
+    error_object_contains_key_scenario(object_error, l+1, "links", "id, source, target");
 
     scenario_add_link(scenario, &link);
     link_free(&link);
@@ -162,6 +202,7 @@ void scenario_add_plants_from_json(struct Scenario* scenario,
     struct Plant plant;
     char* object_error = plant_from_json(&plant, &scenario->timeline, zone, j_plant);
     error_object_has_size_scenario(object_error, p+1, "plants");
+    error_object_contains_key_scenario(object_error, p+1, "plants", "id, zone, min-powers, max-powers");
 
     scenario_add_plant(scenario, &plant);
     plant_free(&plant);
@@ -188,6 +229,7 @@ void scenario_add_zones_from_json(struct Scenario* scenario,
     struct Zone zone;
     char* object_error = zone_from_json(&zone, &scenario->timeline, j_zone);
     error_object_has_size_scenario(object_error, z+1, "zones");
+    error_object_contains_key_scenario(object_error, z+1, "zones", "id, expected-demands");
     
     scenario_add_zone(scenario, &zone);
     zone_free(&zone);
@@ -209,7 +251,10 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   int is_object = ensure_json_is_object(j);
   error_is_object_scenario(is_object, -1, "");
   
-  ensure_json_object_contains_key(j, JSON_SCENARIO_TIMELINE);
+  int object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_TIMELINE);
+  char* object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
+  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
+  
   json_t* j_timeline = json_object_get(j, JSON_SCENARIO_TIMELINE);
   is_object = ensure_json_is_object(j_timeline);
   error_is_object_scenario(is_object, 0, "timeline");
@@ -217,16 +262,29 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   struct Timeline timeline;
   char* object_error = timeline_from_json(&timeline, j_timeline);
   error_object_has_size_scenario(object_error, 0, "timeline");
+  error_object_contains_key_scenario(object_error, 0, "timeline", "future-durations");
   
   scenario_initialize(scenario, &timeline);
   timeline_free(&timeline);
+  
   const json_t* j_zones = json_object_get(j, JSON_SCENARIO_ZONES);
+  object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_ZONES);
+  object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
+  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
   if (j_zones != NULL)
     scenario_add_zones_from_json(scenario, j_zones);
+    
   const json_t* j_links = json_object_get(j, JSON_SCENARIO_LINKS);
+  object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_LINKS);
+  object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
+  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
   if (j_links != NULL)
     scenario_add_links_from_json(scenario, j_links);
+    
   const json_t* j_plants = json_object_get(j, JSON_SCENARIO_PLANTS);
+  object_error_contains_key = ensure_json_object_contains_key(j, JSON_SCENARIO_PLANTS);
+  object_error_code = get_object_error_code_contains_key_scenario(object_error_contains_key);
+  error_object_contains_key_scenario(object_error_code, -1, "", "timeline, zones, plants, links");
   if (j_plants != NULL)
     scenario_add_plants_from_json(scenario, j_plants);
 }

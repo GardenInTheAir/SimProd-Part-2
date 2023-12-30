@@ -110,8 +110,11 @@ char* zone_from_json(struct Zone* zone,
     return "object not size";
   }
   
-  ensure_json_object_contains_key(j, JSON_ZONE_ID);
-  ensure_json_object_contains_key(j, JSON_ZONE_EXPECTED_DEMANDS);
+  int contains_key = 0;
+  contains_key += ensure_json_object_contains_key(j, JSON_ZONE_ID);
+  contains_key += ensure_json_object_contains_key(j, JSON_ZONE_EXPECTED_DEMANDS);
+  if (contains_key != 0) return "object missing keys";
+  
   const json_t* j_id = json_object_get(j, JSON_ZONE_ID);
   int is_string = ensure_json_is_string(j_id);
   error_is_string_zone(is_string, JSON_ZONE_ID);

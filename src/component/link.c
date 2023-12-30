@@ -57,9 +57,12 @@ char* link_from_json(struct Link* link,
     return "object not size";
   }
   
-  ensure_json_object_contains_key(j, JSON_LINK_ID);
-  ensure_json_object_contains_key(j, JSON_LINK_SOURCE);
-  ensure_json_object_contains_key(j, JSON_LINK_TARGET);
+  int contains_key = 0;
+  contains_key += ensure_json_object_contains_key(j, JSON_LINK_ID);
+  contains_key += ensure_json_object_contains_key(j, JSON_LINK_SOURCE);
+  contains_key += ensure_json_object_contains_key(j, JSON_LINK_TARGET);
+  if (contains_key != 0) return "object missing keys";
+  
   const json_t* j_id = json_object_get(j, JSON_LINK_ID);
   int is_string = ensure_json_is_string(j_id);
   error_is_string_link(is_string, JSON_LINK_ID);

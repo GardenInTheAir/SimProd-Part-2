@@ -59,6 +59,45 @@ void error_object_has_size_plan(char* error_code, int value_num, char* attribute
     }
 }
 
+/**
+ * Repports error about a value that is not an object or an object that is missing a key
+ *
+ * @param error_code        The error code keyword
+ * @param value_num         The value number determining the value checked if it is not an object
+ * @param attribute_name    The name of the attribute checked
+ * @param attribute_keys    The keys of the attribute that one of them is missing
+ */
+void error_object_contains_key_plan(char* error_code, int value_num, char* attribute_name, char* attribute_keys){
+  if (strcmp(error_code, "not object") == 0) {
+      error_is_object_plan(1, value_num, attribute_name);
+    } else if (strcmp(error_code, "object missing keys") == 0) {
+      if (value_num == -1) {
+        fprintf(stderr, "\t- Cause of the error : The input file is missing one of the keys\n\
+          \t[ %s ] as mentioned in the error message above\n", attribute_keys);
+      } else {
+        fprintf(stderr, "\t- Cause of the error : The object of the attribute \" %s \" is missing one of the keys\n\
+          \t[ %s ] as mentioned in the error message above\n", attribute_name, attribute_keys);
+      }
+      exit(1);
+    }
+}
+
+// Help functions
+// --------------
+
+/**
+ * Converts an integer error code of the function ensure_json_object_contains_key
+ * into its corresponding string error code
+ *
+ * @param object_error    The integer error code
+ * @return                The string error code
+ */
+char* get_object_error_code_contains_key_plan(int object_error){
+  if (object_error == 0) return "";
+  if (object_error == 1) return "not object";
+  if (object_error == 2) return "object missing keys";
+};
+
 // Initialization
 // --------------
 
@@ -75,7 +114,10 @@ void plan_from_json(struct Plan* plan, json_t* j) {
   int is_object = ensure_json_is_object(j);
   error_is_object_plan(is_object, -1, "");
   
-  ensure_json_object_contains_key(j, JSON_PLAN_TIMELINE);
+  int object_error_contains_key = ensure_json_object_contains_key(j, JSON_PLAN_TIMELINE);
+  char* object_error_code = get_object_error_code_contains_key_plan(object_error_contains_key);
+  error_object_contains_key_plan(object_error_code, -1, "", "timeline, productions");
+  
   json_t* j_timeline = json_object_get(j, JSON_PLAN_TIMELINE);
   is_object = ensure_json_is_object(j_timeline);
   error_is_object_plan(is_object, 0, JSON_PLAN_TIMELINE);
@@ -83,10 +125,15 @@ void plan_from_json(struct Plan* plan, json_t* j) {
   struct Timeline timeline;
   char* object_error = timeline_from_json(&timeline, j_timeline);
   error_object_has_size_plan(object_error, 0, "timeline");
+  error_object_contains_key_plan(object_error, 0, "timeline", "future-durations");
   
   plan_initialize(plan, &timeline);
   timeline_free(&timeline);
   json_t* j_productions = json_object_get(j, JSON_PLAN_PRODUCTIONS);
+  object_error_contains_key = ensure_json_object_contains_key(j, JSON_PLAN_PRODUCTIONS);
+  object_error_code = get_object_error_code_contains_key_plan(object_error_contains_key);
+  error_object_contains_key_plan(object_error_code, -1, "", "timeline, productions");
+  
   is_object = ensure_json_is_object(j_productions);
   error_is_object_plan(is_object, 0, JSON_PLAN_PRODUCTIONS);
   

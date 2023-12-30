@@ -93,8 +93,10 @@ int ensure_json_object_has_size(const json_t* j, int size);
  *
  * @param j    The JSON object
  * @param key  The key
+ * @return     0 if j contains the key, 1 if j is not an object and
+ *             2 if j is an object but does not contain the key
  */
-void ensure_json_object_contains_key(const json_t* j, const char* key);
+int ensure_json_object_contains_key(const json_t* j, const char* key);
 
 // JSON array content
 // ------------------

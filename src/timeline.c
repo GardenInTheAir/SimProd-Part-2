@@ -58,7 +58,10 @@ char* timeline_from_json(struct Timeline* timeline,
     return "object not size";
   }
   
-  ensure_json_object_contains_key(j, JSON_TIMELINE_FUTURE_DURATIONS);
+  int contains_key = 0;
+  contains_key += ensure_json_object_contains_key(j, JSON_TIMELINE_FUTURE_DURATIONS);
+  if (contains_key != 0) return "object missing keys";
+  
   const json_t* j_future_durations =
     json_object_get(j, JSON_TIMELINE_FUTURE_DURATIONS);
   int is_array_int = ensure_json_is_array_of_integers(j_future_durations);

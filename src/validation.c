@@ -83,12 +83,14 @@ int ensure_json_object_has_size(const json_t* j, int size) {
   return 0;
 }
 
-void ensure_json_object_contains_key(const json_t* j, const char* key) {
-  ensure_json_is_object(j);
+int ensure_json_object_contains_key(const json_t* j, const char* key) {
+  int is_object = ensure_json_is_object(j);
+  if (is_object == 1) return 1;
   if (json_object_get(j, key) == NULL) {
     fprintf(stderr, "JSON object does not contain the key \"%s\"\n", key);
-    exit(1);
+    return 2;
   }
+  return 0;
 }
 
 // JSON array content
